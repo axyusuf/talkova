@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
@@ -11,7 +11,7 @@ import { tutorById } from '@/data/content';
 import { get, post } from '@/services/api';
 import { speak, stopSpeaking } from '@/services/speech';
 import { useStore } from '@/store';
-import { FONT, useTheme } from '@/theme';
+import { FONT, rainbow, useTheme } from '@/theme';
 
 type Page = { page: number; pages: number; first: number; sentences: string[]; chapters: { title: string; page: number }[] };
 type Check = { score: number; translation: string; explanation: string; words: { en: string; tr: string }[] };
@@ -66,8 +66,10 @@ function Reader({ book }: { book: Book }) {
 
   return (
     <Screen key={data.page}>
-      <T size={24} bold>{book.title}</T>
-      <T muted size={14}>{book.author} · Sayfa {data.page + 1}/{data.pages}</T>
+      <T size={24} bold>
+        {book.title.split(' ').map((word, i) => <Text key={i} style={{ color: rainbow(i) }}>{word} </Text>)}
+      </T>
+      <T size={14} color={rainbow(1)}>{book.author} · Sayfa {data.page + 1}/{data.pages}</T>
       <Bar value={(data.page + 1) / data.pages} />
       {data.chapters.length > 1 && <Button kind="ghost" title={chapters ? 'Bölümleri kapat' : 'Bölümler'} onPress={() => setChapters(!chapters)} />}
       {chapters && data.chapters.map((c, i) => <Chip key={i} label={c.title} selected={c.page === data.page} onPress={() => go(c.page)} />)}
@@ -136,15 +138,15 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
         const soft = score === undefined ? t.soft : score >= 80 ? t.goodSoft : score >= 50 ? t.warnSoft : t.badSoft;
         if (i !== open) {
           return (
-            <Card key={i} label={en} onPress={() => { setOpen(i); setNote(''); }}>
-              <T>{en}</T>
+            <Card key={i} style={{ borderLeftWidth: 5, borderLeftColor: rainbow(data.first + i) }} label={en} onPress={() => { setOpen(i); setNote(''); }}>
+              <T size={17} color={rainbow(data.first + i)}>{en}</T>
               {!!saved && <T size={14} color={tone}>{score !== undefined ? `%${score} · ` : ''}{saved.text}</T>}
             </Card>
           );
         }
         const text = drafts[i] ?? saved?.text ?? '';
         return (
-          <Card key={i} style={{ borderColor: t.accent, borderWidth: 2, gap: 10 }}>
+          <Card key={i} style={{ borderColor: rainbow(data.first + i), borderWidth: 2, gap: 10 }}>
             <Sentence text={en} />
             <Button kind="ghost" title="Dinle" onPress={() => void speak(en, tutor)} />
             <TextInput accessibilityLabel="Türkçe çevirin" value={text} onChangeText={(v) => setDrafts((d) => ({ ...d, [i]: v }))} multiline
@@ -152,14 +154,14 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
               style={{ borderWidth: 2, borderColor: t.line, borderRadius: 16, padding: 12, color: t.ink, backgroundColor: t.soft, minHeight: 88, textAlignVertical: 'top', fontFamily: FONT.body, fontSize: 16 }} />
             <Button title={busy ? 'Bakıyorum…' : 'Kontrol et'} disabled={busy || !text.trim()} onPress={() => void check(i, text.trim())} />
             <Button kind="ghost" title="Bilmiyorum, çeviriyi göster" disabled={busy} onPress={() => void show(i)} />
-            {shown[i] && reference && <T>Çevirisi: {reference[i]}</T>}
+            {shown[i] && reference && <T size={17} color={rainbow(1)}>Çevirisi: {reference[i]}</T>}
             {score !== undefined && (
               <Animated.View entering={ZoomIn.duration(240)} style={{ gap: 8, backgroundColor: soft, borderRadius: 10, padding: 14 }}>
                 <Surface>
                 <T size={26} bold color={tone}>%{score}</T>
-                <T bold>Önerilen çeviri</T>
-                <T>{saved?.correct}</T>
-                <T bold>Neden?</T>
+                <T bold color={rainbow(1)}>Önerilen çeviri</T>
+                <T size={17} color={rainbow(2)}>{saved?.correct}</T>
+                <T bold color={rainbow(0)}>Neden?</T>
                 <T>{saved?.why}</T>
                 {!!words[i]?.length && (
                   <>

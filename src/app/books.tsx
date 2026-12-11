@@ -6,7 +6,7 @@ import { TextInput, View } from 'react-native';
 import { Bouncy, Row, Screen, T } from '@/components/ui';
 import { BOOKS } from '@/data/books';
 import { useStore } from '@/store';
-import { FONT, pop, useTheme } from '@/theme';
+import { FONT, pop, rainbow, useTheme } from '@/theme';
 
 export default function BooksScreen() {
   const t = useTheme();
@@ -23,7 +23,7 @@ export default function BooksScreen() {
         const books = list.filter((b) => b.level === level);
         if (!books.length) return [];
         return [
-          <T key={level} size={22} bold>{level} ({books.length})</T>,
+          <T key={level} size={22} bold color={rainbow(['Kolay', 'Orta', 'Zor'].indexOf(level))}>{level} ({books.length})</T>,
           <Row key={`${level}-shelf`} wrap style={{ gap: 12, alignItems: 'stretch' }}>
             {books.map((b) => (
               <View key={b.id} style={{ width: '47%', flexGrow: 1, maxWidth: '50%' }}>
@@ -34,7 +34,7 @@ export default function BooksScreen() {
                     <View style={{ position: 'absolute', left: 8, top: 0, bottom: 0, width: 3, backgroundColor: 'rgba(255,255,255,0.45)' }} />
                     <T size={20} bold color="#FFFFFF">{b.title}</T>
                     <View>
-                      <T size={12} color="#FFFFFF">{b.author}</T>
+                      <T size={12} bold color="#FFE29A">{b.author}</T>
                       {b.id in bookPages && <T size={12} bold color="#FFFFFF">▶ {bookPages[b.id] + 1}. sayfa</T>}
                     </View>
                   </LinearGradient>

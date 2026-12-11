@@ -4,7 +4,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { get } from '@/services/api';
 import { useStore } from '@/store';
-import { FONT, useTheme } from '@/theme';
+import { FONT, rainbow, useTheme } from '@/theme';
 import { Button, Surface, T } from './ui';
 
 type Meaning = { word: string; meanings: string[] };
@@ -36,7 +36,7 @@ export function Sentence({ text }: { text: string }) {
       <Text style={{ color: t.ink, fontSize: 20, lineHeight: 32, fontFamily: FONT.strong }}>
         {text.split(' ').map((token, i) => (
           <Text key={i} onPress={/[A-Za-z]/.test(token) ? () => void look(token, i) : undefined}
-            style={i === active ? { backgroundColor: t.soft, color: t.accent } : undefined}>
+            style={i === active ? { backgroundColor: rainbow(i), color: t.bg } : { color: rainbow(i) }}>
             {token}{' '}
           </Text>
         ))}
@@ -46,10 +46,10 @@ export function Sentence({ text }: { text: string }) {
       {meaning && (
         <Animated.View key={meaning.word} entering={ZoomIn.duration(200)} style={{ backgroundColor: t.soft, borderRadius: 10, padding: 14, gap: 8 }}>
           <Surface>
-          <T bold size={18}>{meaning.word}</T>
+          <T bold size={22} color={rainbow(active)}>{meaning.word}</T>
           {meaning.meanings.length ? (
             <>
-              {meaning.meanings.slice(0, 4).map((m) => <T key={m} size={15}>• {m}</T>)}
+              {meaning.meanings.slice(0, 4).map((m, k) => <T key={m} size={16} color={rainbow(k + 1)}>• {m}</T>)}
               <Button title={saved ? '✓ Kartlarında' : '+ Kartlarıma ekle'} disabled={!!saved}
                 onPress={() => addWords([{ en: meaning.word, tr: meaning.meanings.slice(0, 2).join(', ') }])} />
             </>

@@ -22,6 +22,10 @@ export const POPS = [flat('#C4492F'), flat('#2559C7'), flat('#0E7C74'), flat('#9
 
 export const pop = (n: number) => POPS[Math.abs(n) % POPS.length];
 
+/** Koyu zeminde okunan canlı yazı renkleri (kitap çevirisi). */
+export const RAINBOW = ['#FFD166', '#5EE6FF', '#7CF29A', '#FF8FC7', '#C3A6FF', '#FF9F6E'] as const;
+export const rainbow = (n: number) => RAINBOW[Math.abs(n) % RAINBOW.length];
+
 export const FONT = {
   body: 'Rubik_400Regular',
   strong: 'Rubik_700Bold',
