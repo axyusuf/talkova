@@ -1,0 +1,33 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { TextInput } from 'react-native';
+
+import { Button, Card, Row, Screen, T } from '@/components/ui';
+import { SCENARIOS } from '@/data/content';
+import { useTheme } from '@/theme';
+
+export default function TalkScreen() {
+  const t = useTheme();
+  const [custom, setCustom] = useState('');
+  return (
+    <Screen top>
+      <T size={26} bold>Konuşma senaryoları</T>
+      {SCENARIOS.map((s) => (
+        <Card key={s.id} label={s.title} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: s.id } })}>
+          <Row><T size={22}>{s.emoji}</T><T bold>{s.title}</T></Row>
+        </Card>
+      ))}
+      <T size={20} bold>Kendi senaryon</T>
+      <TextInput
+        accessibilityLabel="Kendi senaryon"
+        value={custom}
+        onChangeText={setCustom}
+        placeholder="Örn: Ev sahibiyle kira konuşmak"
+        placeholderTextColor={t.muted}
+        maxLength={200}
+        style={{ borderWidth: 1, borderColor: t.line, borderRadius: 12, padding: 12, color: t.ink, backgroundColor: t.card }}
+      />
+      <Button title="Bu senaryoyla başla" disabled={!custom.trim()} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: 'custom', topic: custom.trim() } })} />
+    </Screen>
+  );
+}

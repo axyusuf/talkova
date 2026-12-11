@@ -1,0 +1,215 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
+
+import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
+import { tutorById } from '@/data/content';
+import { unitById, type Unit } from '@/data/units';
+import { buildExercises, shuffle, type Exercise } from '@/lib/exercises';
+import { sameSentence } from '@/lib/pronunciation';
+import { post } from '@/services/api';
+import { speak } from '@/services/speech';
+import { useStore } from '@/store';
+import { useTheme } from '@/theme';
+
+export default function UnitScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const unit = unitById(id);
+  if (!unit) return <Screen><T>Ders bulunamadı.</T></Screen>;
+  return <Lesson unit={unit} />;
+}
+
+function Lesson({ unit }: { unit: Unit }) {
+  const tutor = tutorById(useStore((s) => s.tutorId));
+  const { finishUnit, earn } = useStore();
+  // Yanlış yapılan alıştırma sıranın sonuna eklenir.
+  const [queue, setQueue] = useState<Exercise[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [firstTry, setFirstTry] = useState({ total: 0, correct: 0 });
+  const [started, setStarted] = useState(0);
+
+  function start() {
+    const list = buildExercises(unit);
+    setQueue(list);
+    setIndex(0);
+    setFirstTry({ total: list.length, correct: 0 });
+    setStarted(Date.now());
+  }
+
+  if (!queue) {
+    return (
+      <Screen>
+        <T size={26} bold>{unit.title}</T>
+        <Card>
+          <T bold>{unit.grammar}</T>
+          <T muted>{unit.note}</T>
+        </Card>
+        <T size={18} bold>Kelimeler</T>
+        {unit.words.map((w) => (
+          <Card key={w.en} label={w.en} onPress={() => void speak(w.en, tutor)}>
+            <Row><T bold>{w.en}</T><T muted>· {w.tr}</T><T>🔊</T></Row>
+          </Card>
+        ))}
+        <Button title="Alıştırmalara başla" onPress={start} />
+      </Screen>
+    );
+  }
+
+  const score = Math.round((firstTry.correct / firstTry.total) * 100);
+  if (index >= queue.length) {
+    return (
+      <Screen>
+        <T size={48} center>🎉</T>
+        <T size={26} bold center>Ders tamam!</T>
+        <T center muted>İlk denemede %{score} doğru</T>
+        <Button title="Telaffuz pratiği yap" onPress={() => router.replace({ pathname: '/pronunciation', params: { unit: unit.id } })} />
+        <Button kind="ghost" title="Ana sayfaya dön" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  const exercise = queue[index];
+  function done(correct: boolean) {
+    const isRetry = index >= firstTry.total;
+    const total = correct && !isRetry ? firstTry.correct + 1 : firstTry.correct;
+    setFirstTry((f) => ({ ...f, correct: total }));
+    const nextQueue = correct ? queue! : [...queue!, exercise];
+    setQueue(nextQueue);
+    setIndex(index + 1);
+    if (index + 1 >= nextQueue.length) {
+      const finalScore = Math.round((total / firstTry.total) * 100);
+      finishUnit(unit.id, finalScore, unit.words);
+      earn('grammar', 10 + Math.round(finalScore / 10), (Date.now() - started) / 1000);
+    }
+  }
+
+  return (
+    <Screen>
+      <Bar value={index / queue.length} />
+      <ExerciseView key={index} exercise={exercise} tutor={tutor} onDone={done} />
+    </Screen>
+  );
+}
+
+function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tutor: ReturnType<typeof tutorById>; onDone: (ok: boolean) => void }) {
+  const t = useTheme();
+  const [result, setResult] = useState<{ ok: boolean; note: string } | null>(null);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [text, setText] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [match, setMatch] = useState<{ en: string | null; solved: string[]; misses: number }>({ en: null, solved: [], misses: 0 });
+  const [right] = useState(() => (e.kind === 'match' ? shuffle(e.pairs) : []));
+
+  const judge = (ok: boolean, answer: string) => setResult({ ok, note: ok ? '' : `Doğrusu: ${answer}` });
+  const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
+
+  async function translate(tr: string, answer: string) {
+    if (sameSentence(text, answer)) return judge(true, answer);
+    setChecking(true);
+    try {
+      const r = await post<{ correct: boolean; note: string }>('/api/check', { tr, expected: answer, answer: text.slice(0, 300) });
+      setResult({ ok: r.correct, note: r.correct ? r.note : `${r.note}\nÖrnek: ${answer}` });
+    } catch {
+      judge(false, answer);
+    }
+    setChecking(false);
+  }
+
+  function pickPair(tr: string) {
+    if (e.kind !== 'match' || !match.en) return;
+    const pair = e.pairs.find((p) => p.en === match.en)!;
+    if (pair.tr !== tr) return setMatch({ ...match, en: null, misses: match.misses + 1 });
+    const solved = [...match.solved, pair.en];
+    setMatch({ ...match, en: null, solved });
+    if (solved.length === e.pairs.length) setResult({ ok: match.misses < 2, note: match.misses < 2 ? '' : 'Eşleştirmeyi bir daha deneyeceğiz' });
+  }
+
+  return (
+    <View style={{ gap: 12 }}>
+      {(e.kind === 'choice' || e.kind === 'listen_choice') && (
+        <>
+          <T size={22} bold>{e.kind === 'choice' ? e.prompt : 'Hangisini duydun?'}</T>
+          {e.kind === 'listen_choice' && <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(e.say, tutor)} />}
+          {e.options.map((o) => (
+            <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.answer)}
+              tone={result && o === e.answer ? 'good' : undefined} />
+          ))}
+        </>
+      )}
+
+      {e.kind === 'build' && (
+        <>
+          <T size={20} bold>{e.prompt}</T>
+          {e.say ? <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(e.say!, tutor)} /> : <T muted>İngilizce cümleyi kur</T>}
+          <Row wrap style={{ minHeight: 52, borderBottomWidth: 1, borderColor: t.line, paddingBottom: 8 }}>
+            {picked.map((i) => <Chip key={i} label={e.words[i]} selected disabled={!!result} onPress={() => toggle(i)} />)}
+          </Row>
+          <Row wrap>
+            {e.words.map((w, i) => (picked.includes(i) ? null : <Chip key={i} label={w} disabled={!!result} onPress={() => toggle(i)} />))}
+          </Row>
+          {!result && <Button title="Kontrol et" disabled={picked.length !== e.words.length} onPress={() => judge(sameSentence(picked.map((i) => e.words[i]).join(' '), e.answer), e.answer)} />}
+        </>
+      )}
+
+      {e.kind === 'translate' && (
+        <>
+          <T size={20} bold>İngilizceye çevir</T>
+          <T size={18}>{e.tr}</T>
+          <TextInput accessibilityLabel="Çeviri" value={text} onChangeText={setText} editable={!result} autoCorrect={false} placeholder="İngilizce yaz…" placeholderTextColor={t.muted}
+            style={{ borderWidth: 1, borderColor: t.line, borderRadius: 12, padding: 12, color: t.ink, backgroundColor: t.card }} />
+          {!result && <Button title={checking ? 'Kontrol ediliyor…' : 'Kontrol et'} disabled={!text.trim() || checking} onPress={() => void translate(e.tr, e.answer)} />}
+        </>
+      )}
+
+      {e.kind === 'spot' && (
+        <>
+          <T size={20} bold>Yanlış kelimeye dokun</T>
+          <Row wrap>
+            {e.words.map((w, i) => (
+              <Chip key={i} label={w} disabled={!!result} tone={result && i === e.wrongIndex ? 'bad' : undefined}
+                onPress={() => setResult({ ok: i === e.wrongIndex, note: `Düzeltme: ${e.fix}` })} />
+            ))}
+          </Row>
+        </>
+      )}
+
+      {e.kind === 'match' && (
+        <>
+          <T size={20} bold>Eşleştir</T>
+          <Row style={{ alignItems: 'flex-start', gap: 16 }}>
+            <View style={{ flex: 1, gap: 8 }}>
+              {e.pairs.map((p) => (
+                <Chip key={p.en} label={p.en} selected={match.en === p.en} tone={match.solved.includes(p.en) ? 'good' : undefined}
+                  disabled={match.solved.includes(p.en)} onPress={() => setMatch({ ...match, en: p.en })} />
+              ))}
+            </View>
+            <View style={{ flex: 1, gap: 8 }}>
+              {right.map((p) => (
+                <Chip key={p.tr} label={p.tr} tone={match.solved.includes(p.en) ? 'good' : undefined}
+                  disabled={match.solved.includes(p.en)} onPress={() => pickPair(p.tr)} />
+              ))}
+            </View>
+          </Row>
+        </>
+      )}
+
+      {e.kind === 'order' && (
+        <>
+          <T size={20} bold>Diyaloğu sıraya koy</T>
+          {picked.map((i, n) => <Chip key={i} label={`${n + 1}. ${e.lines[i]}`} selected disabled={!!result} onPress={() => toggle(i)} />)}
+          <View style={{ height: 8 }} />
+          {e.lines.map((line, i) => (picked.includes(i) ? null : <Chip key={i} label={line} disabled={!!result} onPress={() => toggle(i)} />))}
+          {!result && <Button title="Kontrol et" disabled={picked.length !== e.lines.length} onPress={() => judge(picked.every((i, n) => e.lines[i] === e.answer[n]), e.answer.join(' / '))} />}
+        </>
+      )}
+
+      {result && (
+        <View style={{ backgroundColor: result.ok ? t.goodSoft : t.badSoft, borderRadius: 14, padding: 14, gap: 8 }}>
+          <T bold color={result.ok ? t.good : t.bad}>{result.ok ? 'Harika!' : 'Tam değil'}</T>
+          {!!result.note && <T color={result.ok ? t.good : t.bad}>{result.note}</T>}
+          <Button title="Devam" onPress={() => onDone(result.ok)} />
+        </View>
+      )}
+    </View>
+  );
+}
