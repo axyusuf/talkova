@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Orbit, Planet } from '@/components/Planet';
+import { PracticeSections } from '@/components/PracticeSections';
 import { Bar, Button, Card, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { UNITS, unitsFor } from '@/data/units';
@@ -41,6 +42,8 @@ export default function HomeScreen() {
         <Bar value={today / (minutes * 60)} />
         <Button title="Konuşmaya başla" onPress={() => router.push('/chat/free')} />
       </Card>
+
+      <PracticeSections />
 
       {nextUnit && (
         <Card style={{ gap: 10 }}>

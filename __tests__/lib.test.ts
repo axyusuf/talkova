@@ -1,3 +1,4 @@
+import { GRAMMAR } from '@/data/grammar';
 import { COMMON } from '@/lib/common';
 import { meaningAt, okunus } from '@/lib/okunus';
 import { buildCrossword, buildSearch, cellsOf, dailyWord, evaluate, huntable, key, lineBetween } from '@/lib/puzzles';
@@ -213,4 +214,11 @@ describe('kelime altı anlam', () => {
     expect(meaningAt(tokens, 4, gloss)).toBe('isim');
     expect(meaningAt(tokens, 5, gloss)).toBe('fiil');
   });
+});
+
+it('her ünitenin ayrıntılı konu anlatımı var', () => {
+  for (const unit of UNITS) {
+    expect(GRAMMAR[unit.id]?.examples).toHaveLength(3);
+    expect(GRAMMAR[unit.id].mistake.length).toBeGreaterThan(20);
+  }
 });

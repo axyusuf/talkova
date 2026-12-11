@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
+import { TeacherExplains } from '@/components/Explain';
 import { Flip } from '@/components/Flip';
 import { Button, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
@@ -55,6 +56,7 @@ export default function CardsScreen() {
           {open ? (
             <>
               <T size={20} bold color={correct ? t.amber : t.alert}>{correct ? 'Doğru!' : `Doğrusu: ${card.en}`}</T>
+              {!correct && <TeacherExplains key={card.en} mistake={{ question: `Duyduğunu yaz: ${card.tr}`, given: text, correct: card.en, topic: 'İngilizce yazım ve okunuş' }} />}
               <Button title="Devam" onPress={() => answer(correct)} />
             </>
           ) : (

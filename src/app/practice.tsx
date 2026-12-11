@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { TeacherExplains } from '@/components/Explain';
 import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
@@ -75,6 +76,7 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
   const [ok, setOk] = useState<boolean | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
   const answered = ok !== null;
+  const [given, setGiven] = useState('');
 
   useEffect(() => {
     if (q.kind === 'listen') void speak(q.word.en, tutor);
@@ -86,7 +88,11 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
     if (q.kind !== 'letters' || picked.includes(i)) return;
     const next = [...picked, i];
     setPicked(next);
-    if (next.length === q.letters.length) setOk(next.map((k) => q.letters[k]).join('') === q.word.en);
+    if (next.length === q.letters.length) {
+      const spelled = next.map((k) => q.letters[k]).join('');
+      setGiven(spelled);
+      setOk(spelled === q.word.en);
+    }
   }
 
   const prompt = q.kind === 'reverse' || q.kind === 'letters' ? q.word.tr : q.kind === 'listen' ? 'Dinle' : q.word.en;
@@ -99,7 +105,7 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
 
       {(q.kind === 'meaning' || q.kind === 'reverse' || q.kind === 'listen') &&
         q.options.map((o) => (
-          <Chip key={o} label={o} disabled={answered} tone={answered && o === answer ? 'good' : undefined} onPress={() => setOk(o === answer)} />
+          <Chip key={o} label={o} disabled={answered} tone={answered && o === answer ? 'good' : undefined} onPress={() => { setGiven(o); setOk(o === answer); }} />
         ))}
 
       {q.kind === 'letters' && (
@@ -116,8 +122,8 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
         <>
           <Card><T size={26} bold center>{q.shown}</T></Card>
           <Row>
-            <View style={{ flex: 1 }}><Chip label="✓ Doğru" disabled={answered} onPress={() => setOk(q.truth)} /></View>
-            <View style={{ flex: 1 }}><Chip label="✗ Yanlış" disabled={answered} onPress={() => setOk(!q.truth)} /></View>
+            <View style={{ flex: 1 }}><Chip label="✓ Doğru" disabled={answered} onPress={() => { setGiven(`"${q.shown}" doğru dedi`); setOk(q.truth); }} /></View>
+            <View style={{ flex: 1 }}><Chip label="✗ Yanlış" disabled={answered} onPress={() => { setGiven(`"${q.shown}" yanlış dedi`); setOk(!q.truth); }} /></View>
           </Row>
         </>
       )}
@@ -126,6 +132,13 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
         <Animated.View entering={ZoomIn.duration(220)} style={{ backgroundColor: ok ? t.goodSoft : t.badSoft, borderRadius: 18, padding: 14, gap: 8 }}>
           <T bold color={ok ? t.good : t.bad}>{ok ? 'Harika!' : 'Tam değil'}</T>
           <T color={ok ? t.good : t.bad}>{q.word.en} = {q.word.tr}</T>
+          {!ok && (
+            <>
+              <T>Senin cevabın: {given}</T>
+              <Button kind="ghost" title="Kelimeyi dinle" onPress={() => void speak(q.word.en, tutor, { slow: true })} />
+              <TeacherExplains mistake={{ question: `${TITLES[q.kind]} ${prompt}`, given, correct: `${q.word.en} = ${q.word.tr}`, topic: 'kelime bilgisi' }} />
+            </>
+          )}
           <Button title="Devam" onPress={() => onDone(ok)} />
         </Animated.View>
       )}

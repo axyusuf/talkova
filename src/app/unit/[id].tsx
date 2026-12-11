@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { LessonNotes, TeacherExplains, type Mistake } from '@/components/Explain';
 import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Planet } from '@/components/Planet';
 import { Bar, Bouncy, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
+import { GRAMMAR } from '@/data/grammar';
 import { unitById, type Unit } from '@/data/units';
 import { buildExercises, firstDifference, shuffle, tokens, type Exercise } from '@/lib/exercises';
 import { sameSentence } from '@/lib/pronunciation';
@@ -63,6 +65,7 @@ function Lesson({ unit }: { unit: Unit }) {
             </View>
           ))}
         </Row>
+        {GRAMMAR[unit.id] && <LessonNotes lesson={GRAMMAR[unit.id]} title={unit.grammar} />}
         <Button title="Alıştırmalara başla" onPress={start} />
       </Screen>
     );
@@ -105,32 +108,45 @@ function Lesson({ unit }: { unit: Unit }) {
 
 function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exercise: Exercise; tutor: ReturnType<typeof tutorById>; onDone: (ok: boolean) => void }) {
   const t = useTheme();
-  const [result, setResult] = useState<{ ok: boolean; note: string } | null>(null);
+  const [result, setResult] = useState<{ ok: boolean; note: string; mistake?: Mistake } | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
   const [text, setText] = useState('');
   const [checking, setChecking] = useState(false);
   const [match, setMatch] = useState<{ en: string | null; solved: string[]; misses: number }>({ en: null, solved: [], misses: 0 });
   const [right] = useState(() => (e.kind === 'match' ? shuffle(e.pairs) : []));
 
-  const judge = (ok: boolean, answer: string, why = '') =>
-    setResult({ ok, note: ok ? '' : [`Doğrusu: ${answer}`, why && `Neden: ${why}`].filter(Boolean).join('\n\n') });
+  const wrong = (question: string, given: string, correct: string): Mistake => ({ question: question.slice(0, 500), given: given.slice(0, 500), correct: correct.slice(0, 500), topic: unit.grammar });
+
+  const judge = (ok: boolean, question: string, given: string, answer: string, why = '') =>
+    setResult(ok ? { ok, note: '' } : {
+      ok,
+      note: [`Senin cevabın: ${given}`, `Doğrusu: ${answer}`, why && `Neden: ${why}`].filter(Boolean).join('\n\n'),
+      mistake: wrong(question, given, answer),
+    });
 
   // Kelime sorularında seçilen yanlış seçeneğin ne olduğunu da söyler.
   function meaning(chosen: string) {
     const word = unit.words.find((w) => w.en === chosen || w.tr === chosen);
     return word ? `Senin seçtiğin "${word.en}" = ${word.tr}.` : '';
   }
+  // "Doğrusunu dinle" her zaman İngilizce metni okur (anlam sorusunda cevap Türkçedir).
+  const english =
+    e.kind === 'build' || e.kind === 'translate' || e.kind === 'listen_choice' ? e.answer
+      : e.kind === 'choice' ? (unit.words.find((w) => w.tr === e.answer)?.en ?? e.answer)
+        : e.kind === 'spot' ? e.words.map((w, i) => (i === e.wrongIndex ? e.fix : w)).join(' ')
+          : e.kind === 'order' ? e.answer.join(' ')
+            : unit.words.map((w) => w.en).join(', ');
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
 
   async function translate(tr: string, answer: string, rule: string) {
-    if (sameSentence(text, answer)) return judge(true, answer);
+    if (sameSentence(text, answer)) return judge(true, tr, text, answer);
     setChecking(true);
     try {
       const r = await post<{ correct: boolean; note: string }>('/api/check', { tr, expected: answer, answer: text.slice(0, 300) });
-      setResult({ ok: r.correct, note: r.correct ? r.note : `Neden: ${r.note}\n\nÖrnek: ${answer}` });
+      setResult({ ok: r.correct, note: r.correct ? r.note : `Senin cevabın: ${text}\n\nDoğrusu: ${answer}\n\nNeden: ${r.note}`, mistake: r.correct ? undefined : wrong(tr, text, answer) });
     } catch {
       // AI yoksa farkı yerelde göster.
-      judge(false, answer, `${firstDifference(tokens(text.trim()), tokens(answer))}\n${rule}`.trim());
+      judge(false, tr, text, answer, `${firstDifference(tokens(text.trim()), tokens(answer))}\n${rule}`.trim());
     }
     setChecking(false);
   }
@@ -141,7 +157,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
     if (pair.tr !== tr) return setMatch({ ...match, en: null, misses: match.misses + 1 });
     const solved = [...match.solved, pair.en];
     setMatch({ ...match, en: null, solved });
-    if (solved.length === e.pairs.length) setResult({ ok: match.misses < 2, note: match.misses < 2 ? '' : `Doğru eşleşmeler:\n${e.pairs.map((p) => `${p.en} = ${p.tr}`).join('\n')}` });
+    if (solved.length === e.pairs.length) setResult({ ok: match.misses < 2, note: match.misses < 2 ? '' : `Doğru eşleşmeler:\n${e.pairs.map((p) => `${p.en} = ${p.tr}`).join('\n')}\n\nKarıştırdığın kelimeleri Dinle ile birkaç kez tekrar et.` });
   }
 
   return (
@@ -151,7 +167,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
           <T size={22} bold>{e.kind === 'choice' ? e.prompt : 'Hangisini duydun?'}</T>
           {e.kind === 'listen_choice' && <Button kind="ghost" title="Dinle" onPress={() => void speak(e.say, tutor)} />}
           {e.options.map((o) => (
-            <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.answer, (e.kind === 'choice' && e.why) || meaning(o))}
+            <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.kind === 'choice' ? e.prompt : `Duyulan kelime: ${e.say}`, o, e.answer, (e.kind === 'choice' && e.why) || meaning(o))}
               tone={result && o === e.answer ? 'good' : undefined} />
           ))}
         </>
@@ -169,7 +185,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
           </Row>
           {!result && <Button title="Kontrol et" disabled={picked.length !== e.words.length} onPress={() => {
             const given = picked.map((i) => e.words[i]);
-            judge(sameSentence(given.join(' '), e.answer), e.answer, `${firstDifference(given, tokens(e.answer))}\n${e.why}`);
+            judge(sameSentence(given.join(' '), e.answer), e.prompt, given.join(' '), e.answer, `${firstDifference(given, tokens(e.answer))}\n${e.why}`);
           }} />}
         </>
       )}
@@ -190,7 +206,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
           <Row wrap>
             {e.words.map((w, i) => (
               <Chip key={i} label={w} disabled={!!result} tone={result && i === e.wrongIndex ? 'bad' : undefined}
-                onPress={() => setResult({ ok: i === e.wrongIndex, note: `Yanlış kelime: "${e.words[e.wrongIndex]}" → ${e.fix}\n\nNeden: ${e.why}` })} />
+                onPress={() => setResult({ ok: i === e.wrongIndex, note: `Yanlış kelime: "${e.words[e.wrongIndex]}" → ${e.fix}\n\nNeden: ${e.why}`, mistake: i === e.wrongIndex ? undefined : wrong(`Cümledeki hatayı bul: ${e.words.join(' ')}`, `"${w}" kelimesini seçti`, `"${e.words[e.wrongIndex]}" yerine "${e.fix}"`) })} />
             ))}
           </Row>
         </>
@@ -222,7 +238,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
           {picked.map((i, n) => <Chip key={i} label={`${n + 1}. ${e.lines[i]}`} selected disabled={!!result} onPress={() => toggle(i)} />)}
           <View style={{ height: 8 }} />
           {e.lines.map((line, i) => (picked.includes(i) ? null : <Chip key={i} label={line} disabled={!!result} onPress={() => toggle(i)} />))}
-          {!result && <Button title="Kontrol et" disabled={picked.length !== e.lines.length} onPress={() => judge(picked.every((i, n) => e.lines[i] === e.answer[n]), `\n${e.answer.join('\n')}`, 'Konuşmada her cevap, ait olduğu sorunun ya da sözün hemen ardından gelir.')} />}
+          {!result && <Button title="Kontrol et" disabled={picked.length !== e.lines.length} onPress={() => judge(picked.every((i, n) => e.lines[i] === e.answer[n]), 'Diyaloğu sıraya koy', `\n${picked.map((i) => e.lines[i]).join('\n')}`, `\n${e.answer.join('\n')}`, 'Konuşmada her cevap, ait olduğu sorunun ya da sözün hemen ardından gelir.')} />}
         </>
       )}
 
@@ -230,6 +246,9 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
         <Animated.View entering={ZoomIn.duration(240)} style={{ backgroundColor: result.ok ? t.goodSoft : t.badSoft, borderRadius: 14, padding: 14, gap: 8 }}>
           <T bold color={result.ok ? t.good : t.bad}>{result.ok ? 'Harika!' : 'Tam değil'}</T>
           {!!result.note && <T color={result.ok ? t.good : t.bad}>{result.note}</T>}
+          {!result.ok && <Button kind="ghost" title="Doğrusunu dinle" onPress={() => void speak(english, tutor, { slow: true })} />}
+          {result.mistake && <TeacherExplains mistake={result.mistake} />}
+          {result.mistake && GRAMMAR[unit.id] && <LessonNotes lesson={GRAMMAR[unit.id]} title={unit.grammar} />}
           <Button title="Devam" onPress={() => onDone(result.ok)} />
         </Animated.View>
       )}
