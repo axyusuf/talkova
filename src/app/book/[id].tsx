@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { Confetti } from '@/components/Confetti';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { bookById, type Book } from '@/data/books';
 import { tutorById } from '@/data/content';
@@ -151,7 +153,7 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
             <Button kind="ghost" title="Bilmiyorum, çeviriyi göster" disabled={busy} onPress={() => void show(i)} />
             {shown[i] && reference && <T>Çevirisi: {reference[i]}</T>}
             {score !== undefined && (
-              <View style={{ gap: 8, backgroundColor: soft, borderRadius: 16, padding: 14 }}>
+              <Animated.View entering={ZoomIn.duration(240)} style={{ gap: 8, backgroundColor: soft, borderRadius: 16, padding: 14 }}>
                 <T size={26} bold color={tone}>%{score}</T>
                 <T bold>Önerilen çeviri</T>
                 <T>{saved?.correct}</T>
@@ -165,7 +167,8 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
                     </Row>
                   </>
                 )}
-              </View>
+                {!!words[i] && score >= 90 && <Confetti />}
+              </Animated.View>
             )}
             {!!note && <T muted size={14}>{note}</T>}
           </Card>

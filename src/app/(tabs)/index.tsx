@@ -4,7 +4,7 @@ import { BookOpen, Check, Languages, Layers, Lock, Mic, Play } from 'lucide-reac
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Bar, Bouncy, Button, Card, Row, Screen, T } from '@/components/ui';
+import { Bar, Bouncy, Button, Card, Parallax, Row, Screen, T } from '@/components/ui';
 import { Wave } from '@/components/Wave';
 import { tutorById } from '@/data/content';
 import { UNITS, unitsFor } from '@/data/units';
@@ -31,7 +31,8 @@ export default function HomeScreen() {
   const due = dueCards(cards).length;
 
   return (
-    <Screen top>
+    <Screen top bar={<Row style={{ justifyContent: 'space-between' }}><T bold>Konuşkan</T><T bold color={t.accent}>{Math.floor(today / 60)}/{minutes} dk · 🔥 {days}</T></Row>}>
+      <Parallax>
       <LinearGradient colors={BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 30, padding: 20, gap: 14 }}>
         <Row>
           <Avatar tutor={tutor} size={72} />
@@ -48,6 +49,7 @@ export default function HomeScreen() {
         </Row>
         <Bar value={today / (minutes * 60)} colors={['#FFB627', '#FFE27A']} />
       </LinearGradient>
+      </Parallax>
 
       <Button title="Konuşmaya başla" onPress={() => router.push('/chat/free')} />
 

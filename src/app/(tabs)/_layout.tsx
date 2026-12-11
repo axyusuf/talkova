@@ -16,7 +16,7 @@ export default function TabsLayout() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted, tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontFamily: FONT.strong }, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 62 + insets.bottom, paddingTop: 4 } }}>
+    <Tabs screenOptions={{ headerShown: false, animation: 'shift', tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted, tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontFamily: FONT.strong }, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 62 + insets.bottom, paddingTop: 4 } }}>
       {TABS.map(({ name, title, Icon }) => (
         <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ color }) => <Icon color={color as string} size={22} /> }} />
       ))}

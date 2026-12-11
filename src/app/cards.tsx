@@ -2,7 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
-import { Button, Card, Row, Screen, T } from '@/components/ui';
+import { Flip } from '@/components/Flip';
+import { Button, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { dueCards } from '@/lib/leitner';
 import { sameSentence } from '@/lib/pronunciation';
@@ -62,10 +63,7 @@ export default function CardsScreen() {
         </>
       ) : (
         <>
-          <Card label="Kartı çevir" onPress={() => setOpen(true)} style={{ minHeight: 200, justifyContent: 'center' }}>
-            <T size={32} bold center>{card.en}</T>
-            <T size={20} muted center>{open ? card.tr : 'Anlamı için dokun'}</T>
-          </Card>
+          <Flip key={card.en} front={card.en} back={card.tr} flipped={open} color={index} onPress={() => setOpen(true)} />
           <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(card.en, tutor)} />
           {open && (
             <Row style={{ justifyContent: 'center' }}>

@@ -1,7 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { Confetti } from '@/components/Confetti';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, type Unit } from '@/data/units';
@@ -58,7 +60,7 @@ function Lesson({ unit }: { unit: Unit }) {
   const score = Math.round((firstTry.correct / firstTry.total) * 100);
   if (index >= queue.length) {
     return (
-      <Screen>
+      <Screen overlay={<Confetti />}>
         <T size={48} center>🎉</T>
         <T size={26} bold center>Ders tamam!</T>
         <T center muted>İlk denemede %{score} doğru</T>
@@ -215,11 +217,11 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
       )}
 
       {result && (
-        <View style={{ backgroundColor: result.ok ? t.goodSoft : t.badSoft, borderRadius: 14, padding: 14, gap: 8 }}>
+        <Animated.View entering={ZoomIn.duration(240)} style={{ backgroundColor: result.ok ? t.goodSoft : t.badSoft, borderRadius: 14, padding: 14, gap: 8 }}>
           <T bold color={result.ok ? t.good : t.bad}>{result.ok ? 'Harika!' : 'Tam değil'}</T>
           {!!result.note && <T color={result.ok ? t.good : t.bad}>{result.note}</T>}
           <Button title="Devam" onPress={() => onDone(result.ok)} />
-        </View>
+        </Animated.View>
       )}
     </View>
   );
