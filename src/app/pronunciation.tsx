@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { Header } from '@/components/Header';
 import { MicButton } from '@/components/MicButton';
+import { Ring } from '@/components/Ring';
 import { Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, unitsFor } from '@/data/units';
@@ -10,6 +12,7 @@ import { align, score, type WordResult } from '@/lib/pronunciation';
 import { useVoice } from '@/services/recorder';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
+import { useTheme } from '@/theme';
 
 export default function PronunciationScreen() {
   const { unit, mode } = useLocalSearchParams<{ unit?: string; mode?: string }>();
@@ -25,6 +28,7 @@ export default function PronunciationScreen() {
   const [result, setResult] = useState<{ words: WordResult[]; heard: string } | null>(null);
   const [since, setSince] = useState(() => Date.now());
   const target = items[index];
+  const t = useTheme();
 
   const voice = useVoice((h) => {
     const words = align(target, h.text, h.words);
@@ -45,10 +49,7 @@ export default function PronunciationScreen() {
   const points = result ? score(result.words) : 0;
   return (
     <Screen>
-      <T muted>{index + 1}/{items.length} · Dinle, sonra sen söyle</T>
-      <Card>
-        <T size={24} bold center>{target}</T>
-      </Card>
+      <Header title={target} subtitle={`${index + 1}/${items.length} · Dinle, sonra sen söyle`} />
       <Row>
         <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(target, tutor)} />
         <Button kind="ghost" title="🐢 Yavaş" onPress={() => void speak(target, tutor, { slow: true })} />
@@ -56,7 +57,7 @@ export default function PronunciationScreen() {
       <MicButton state={voice.state} error={voice.error} onPress={() => void voice.toggle()} />
       {result && (
         <Card>
-          <T size={32} bold center>{points}</T>
+          <Ring value={points} color={points >= 85 ? t.good : points >= 60 ? t.warn : t.bad} />
           <T center muted>{points >= 85 ? 'Çok iyi!' : points >= 60 ? 'Geliştirilebilir' : 'Bunu düzeltelim'}</T>
           <Row wrap style={{ justifyContent: 'center' }}>
             {result.words.map((w, i) => (

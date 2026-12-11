@@ -23,6 +23,8 @@ try {
   $env:EXPO_PACKAGER_PROXY_URL = $url
   Start-Process -FilePath (Get-Command node).Source -ArgumentList @(".\scripts\tunnel-qr.mjs", "$port") -WorkingDirectory (Get-Location) -WindowStyle Hidden
   npx expo start --port $port
+  # Pencere hemen kapanmasin: sunucu durursa hata okunabilsin.
+  Read-Host 'Sunucu kapandi. Yukaridaki yazilari kopyala, sonra Enter'
 }
 finally {
   Stop-Process -Id $tunnel.Id -ErrorAction SilentlyContinue

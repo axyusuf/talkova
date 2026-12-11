@@ -3,7 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
+import { Header } from '@/components/Header';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
+import { Wave } from '@/components/Wave';
 import { SCENARIOS } from '@/data/content';
 import { pop, useTheme } from '@/theme';
 
@@ -12,7 +14,9 @@ export default function TalkScreen() {
   const [custom, setCustom] = useState('');
   return (
     <Screen top>
-      <T size={26} bold>Konuşma senaryoları</T>
+      <Header title="Konuş" subtitle="Bir sahne seç, gerisi sohbet.">
+        <Wave />
+      </Header>
       {SCENARIOS.map((s, i) => (
         <Card key={s.id} label={s.title} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: s.id } })}>
           <Row style={{ gap: 14 }}>

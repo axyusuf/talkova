@@ -1,10 +1,12 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Header } from '@/components/Header';
 import { Bar, Button, Card, Row, Screen, T } from '@/components/ui';
 import { addDays, dayKey, streak } from '@/lib/leitner';
 import { useStore, type Skill } from '@/store';
-import { useTheme } from '@/theme';
+import { BRAND, pop, useTheme } from '@/theme';
 
 const SKILLS: Record<Skill, string> = { speaking: 'Konuşma', grammar: 'Gramer', vocab: 'Kelime', pronunciation: 'Telaffuz', reading: 'Okuma' };
 
@@ -30,23 +32,26 @@ export default function ProgressScreen() {
 
   return (
     <Screen top>
-      <T size={26} bold>İlerleme</T>
-      <Row>
-        {[['Seri', `${days} gün`], ['XP', String(total)], ['Süre', `${minutes} dk`]].map(([k, v]) => (
-          <Card key={k} style={{ flex: 1 }}><T muted size={13}>{k}</T><T size={20} bold>{v}</T></Card>
+      <Header title="İlerleme" subtitle={days > 0 ? `${days} gündür aralıksız. Devam!` : 'İlk adımı bugün at.'} right={<T size={44}>{days > 0 ? '🔥' : '🌱'}</T>} />
+      <Row style={{ alignItems: 'stretch', gap: 10 }}>
+        {[['Seri', `${days} gün`], ['XP', String(total)], ['Süre', `${minutes} dk`]].map(([k, v], i) => (
+          <LinearGradient key={k} colors={pop(i + 1)} style={{ flex: 1, borderRadius: 20, padding: 14 }}>
+            <T size={13} color="#FFFFFF">{k}</T>
+            <T size={22} bold color="#FFFFFF">{v}</T>
+          </LinearGradient>
         ))}
       </Row>
 
       <Card>
-        <T bold>Son 7 gün (XP)</T>
+        <T size={18} bold>Son 7 gün</T>
         {table ? (
-          week.map((d) => <Row key={d.key} style={{ justifyContent: 'space-between' }}><T>{d.key}</T><T>{d.xp}</T></Row>)
+          week.map((d) => <Row key={d.key} style={{ justifyContent: 'space-between' }}><T>{d.key}</T><T>{d.xp} XP</T></Row>)
         ) : (
-          <Row style={{ alignItems: 'flex-end', height: 140, gap: 6 }}>
+          <Row style={{ alignItems: 'flex-end', height: 150, gap: 8 }}>
             {week.map((d) => (
-              <View key={d.key} accessibilityLabel={`${d.key}: ${d.xp} XP`} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+              <View key={d.key} accessible accessibilityLabel={`${d.key}: ${d.xp} XP`} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <T size={11} muted>{d.xp || ''}</T>
-                <View style={{ width: '100%', height: Math.max(2, (d.xp / max) * 90), backgroundColor: t.accent, borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
+                <LinearGradient colors={d.xp ? BRAND : [t.line, t.line]} style={{ width: '100%', height: Math.max(8, (d.xp / max) * 96), borderRadius: 8 }} />
                 <T size={11} muted>{d.label}</T>
               </View>
             ))}
@@ -55,26 +60,35 @@ export default function ProgressScreen() {
         <Button kind="ghost" title={table ? 'Grafik göster' : 'Tablo göster'} onPress={() => setTable(!table)} />
       </Card>
 
-      <Card>
-        <T bold>Beceriler</T>
-        {(Object.keys(SKILLS) as Skill[]).map((s) => (
-          <View key={s} style={{ gap: 4 }}>
-            <Row style={{ justifyContent: 'space-between' }}><T size={14}>{SKILLS[s]}</T><T size={14} muted>{xp[s]} XP</T></Row>
-            <Bar value={total ? xp[s] / total : 0} />
+      <Card style={{ gap: 12 }}>
+        <T size={18} bold>Beceriler</T>
+        {(Object.keys(SKILLS) as Skill[]).map((s, i) => (
+          <View key={s} style={{ gap: 5 }}>
+            <Row style={{ justifyContent: 'space-between' }}><T size={14} bold>{SKILLS[s]}</T><T size={14} muted>{xp[s]} XP</T></Row>
+            <Bar value={total ? xp[s] / total : 0} colors={pop(i)} />
           </View>
         ))}
       </Card>
 
-      <Card>
-        <T bold>Kilometre taşları</T>
-        {milestones.map((m) => <T key={m.label} muted={!m.ok}>{m.ok ? '🏅' : '○'} {m.label}</T>)}
-      </Card>
+      <T size={20} bold>Rozetler</T>
+      <Row wrap style={{ gap: 10 }}>
+        {milestones.map((m, i) => (
+          <View key={m.label} accessible accessibilityLabel={`${m.label}: ${m.ok ? 'kazanıldı' : 'kilitli'}`}
+            style={{ flexGrow: 1, flexBasis: '28%', alignItems: 'center', gap: 6, padding: 12, borderRadius: 20, backgroundColor: t.card, opacity: m.ok ? 1 : 0.55 }}>
+            <LinearGradient colors={m.ok ? pop(i) : [t.muted, t.muted]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
+              <T size={24}>{m.ok ? '🏅' : '🔒'}</T>
+            </LinearGradient>
+            <T size={13} center>{m.label}</T>
+          </View>
+        ))}
+      </Row>
 
-      <T size={20} bold>Geri bildirim merkezi</T>
+      <T size={20} bold>Yanlışlarından öğren</T>
       {corrections.length === 0 && <T muted>Sohbette yaptığın hatalar ve doğruları burada birikir.</T>}
       {corrections.slice(0, 30).map((c, i) => (
         <Card key={i}>
-          <T>{c.wrong} → <T bold>{c.right}</T></T>
+          <T color={t.bad} style={{ textDecorationLine: 'line-through' }}>{c.wrong}</T>
+          <T bold color={t.good}>{c.right}</T>
           <T muted size={13}>{c.why} · {c.day}</T>
         </Card>
       ))}

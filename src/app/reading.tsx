@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 
+import { Header } from '@/components/Header';
 import { Button, Card, Chip, Screen, T } from '@/components/ui';
 import { READINGS, READING_TOPICS, tutorById, type Reading } from '@/data/content';
 import { post } from '@/services/api';
@@ -52,7 +53,7 @@ export default function ReadingScreen() {
 
   return (
     <Screen>
-      <T size={24} bold>{reading.title}</T>
+      <Header title={reading.title} subtitle={`Okuma · ${level}`} right={<T size={40}>📖</T>} colors={['#067A63', '#10B38A', '#1AA3E0']} />
       <Card>
         <Text style={{ color: t.ink, fontSize: 18, lineHeight: 30, fontFamily: FONT.body }}>
           {reading.text.split(' ').map((token, i) => {

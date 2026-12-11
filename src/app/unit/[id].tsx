@@ -1,10 +1,12 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
-import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
+import { Header } from '@/components/Header';
+import { Bar, Bouncy, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, type Unit } from '@/data/units';
 import { buildExercises, firstDifference, shuffle, tokens, type Exercise } from '@/lib/exercises';
@@ -12,7 +14,7 @@ import { sameSentence } from '@/lib/pronunciation';
 import { post } from '@/services/api';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
-import { useTheme } from '@/theme';
+import { pop, useTheme } from '@/theme';
 
 export default function UnitScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,6 +26,7 @@ export default function UnitScreen() {
 function Lesson({ unit }: { unit: Unit }) {
   const tutor = tutorById(useStore((s) => s.tutorId));
   const { finishUnit, earn } = useStore();
+  const t = useTheme();
   // Yanlış yapılan alıştırma sıranın sonuna eklenir.
   const [queue, setQueue] = useState<Exercise[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -41,17 +44,24 @@ function Lesson({ unit }: { unit: Unit }) {
   if (!queue) {
     return (
       <Screen>
-        <T size={26} bold>{unit.title}</T>
-        <Card>
-          <T bold>{unit.grammar}</T>
-          <T muted>{unit.note}</T>
+        <Header title={unit.title} subtitle={`${unit.level} · ${unit.grammar}`} right={<T size={40}>📘</T>} />
+        <Card style={{ backgroundColor: t.warnSoft, borderColor: t.warnSoft }}>
+          <T bold color={t.warn}>Kural</T>
+          <T>{unit.note}</T>
         </Card>
         <T size={18} bold>Kelimeler</T>
-        {unit.words.map((w) => (
-          <Card key={w.en} label={w.en} onPress={() => void speak(w.en, tutor)}>
-            <Row><T bold>{w.en}</T><T muted>· {w.tr}</T><T>🔊</T></Row>
-          </Card>
-        ))}
+        <Row wrap style={{ gap: 10, alignItems: 'stretch' }}>
+          {unit.words.map((w, i) => (
+            <View key={w.en} style={{ flexGrow: 1, flexBasis: '45%' }}>
+              <Bouncy label={w.en} onPress={() => void speak(w.en, tutor)}>
+                <LinearGradient colors={pop(i)} style={{ borderRadius: 20, padding: 14, minHeight: 96, justifyContent: 'center' }}>
+                  <T size={20} bold color="#FFFFFF">{w.en}</T>
+                  <T size={14} color="#FFFFFF">{w.tr} 🔊</T>
+                </LinearGradient>
+              </Bouncy>
+            </View>
+          ))}
+        </Row>
         <Button title="Alıştırmalara başla" onPress={start} />
       </Screen>
     );

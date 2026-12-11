@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
+import { Header } from '@/components/Header';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
+import { Wave } from '@/components/Wave';
 import { TUTORS, WORD_TEST } from '@/data/content';
 import { LEVELS, type Level } from '@/data/units';
 import { levelFromTest } from '@/lib/level';
@@ -9,7 +11,10 @@ import { speak } from '@/services/speech';
 import { useStore } from '@/store';
 
 const PURPOSES = ['İş', 'Okul', 'Seyahat', 'Sosyal hayat', 'Dizi ve oyun'];
+const PURPOSE_ICON = ['💼', '🎓', '✈️', '🥳', '🎮'];
 const LEVEL_HINT: Record<Level, string> = { A1: 'Yeni başlıyorum', A2: 'Basit cümleler kuruyorum', B1: 'Derdimi anlatıyorum', B2: 'Rahat konuşuyorum', C1: 'İleri seviye' };
+
+const TITLES = ['İngilizceyi neden öğreniyorsun?', 'Seviyen ne?', 'Günde kaç dakika?', 'Öğretmenini seç'];
 
 export default function Onboarding() {
   const finish = useStore((s) => s.finishOnboarding);
@@ -35,17 +40,20 @@ export default function Onboarding() {
   return (
     <Screen top>
       <Bar value={(step + 1) / 4} />
+      <Header title={TITLES[step]} subtitle={`Adım ${step + 1}/4`}>
+        {step === 0 && <Wave />}
+      </Header>
       {step === 0 && (
         <>
-          <T size={28} bold>İngilizceyi neden öğreniyorsun?</T>
-          {PURPOSES.map((p) => (
-            <Card key={p} onPress={() => { setPurpose(p); next(); }}><T bold>{p}</T></Card>
+          {PURPOSES.map((p, i) => (
+            <Card key={p} label={p} onPress={() => { setPurpose(p); next(); }}>
+              <Row style={{ gap: 14 }}><T size={28}>{PURPOSE_ICON[i]}</T><T size={18} bold>{p}</T></Row>
+            </Card>
           ))}
         </>
       )}
       {step === 1 && !test && (
         <>
-          <T size={28} bold>Seviyen ne?</T>
           {LEVELS.map((l) => (
             <Chip key={l} label={`${l} · ${LEVEL_HINT[l]}`} selected={level === l} onPress={() => setLevel(l)} />
           ))}
@@ -67,15 +75,15 @@ export default function Onboarding() {
       )}
       {step === 2 && (
         <>
-          <T size={28} bold>Günde kaç dakika?</T>
-          {[5, 10, 15, 30].map((m) => (
-            <Card key={m} onPress={() => { setMinutes(m); next(); }}><T bold>{m} dakika</T></Card>
+          {[5, 10, 15, 30].map((m, i) => (
+            <Card key={m} label={`${m} dakika`} onPress={() => { setMinutes(m); next(); }}>
+              <Row style={{ gap: 14 }}><T size={28}>{['🌱', '🌿', '🌳', '🚀'][i]}</T><T size={18} bold>{m} dakika</T></Row>
+            </Card>
           ))}
         </>
       )}
       {step === 3 && (
         <>
-          <T size={28} bold>Öğretmenini seç</T>
           {TUTORS.map((tutor) => (
             <Card key={tutor.id} label={tutor.name} style={tutorId === tutor.id ? { borderWidth: 2 } : undefined}
               onPress={() => { setTutorId(tutor.id); void speak(`Hi, I am ${tutor.name}. Let us practise together!`, tutor); }}>

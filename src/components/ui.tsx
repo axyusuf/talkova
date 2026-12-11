@@ -82,7 +82,7 @@ function Reveal({ children, index, scrollY, viewport }: { children: ReactNode; i
     transform: [{ translateY: (1 - shown.value) * 34 }, { scale: 0.96 + shown.value * 0.04 }],
   }));
   return (
-    <Animated.View style={style} onLayout={(e) => y.set(e.nativeEvent.layout.y)}>
+    <Animated.View style={[{ gap: 14 }, style]} onLayout={(e) => y.set(e.nativeEvent.layout.y)}>
       {children}
     </Animated.View>
   );
