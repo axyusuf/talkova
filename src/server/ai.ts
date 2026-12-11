@@ -1,6 +1,13 @@
 // OpenRouter ücretsiz model zinciri. Anahtar yalnız sunucuda (.env, EXPO_PUBLIC_ öneki YOK).
 const DEFAULT_MODELS =
-  'meta/muse-ember-1.1:free,particle-ai/particle-1:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free';
+  'nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free';
+
+export class DailyLimit extends Error {}
+
+export const aiError = (e: unknown) =>
+  e instanceof DailyLimit
+    ? 'Bugünkü ücretsiz AI hakkı doldu, gece 03:00’te yenilenir'
+    : 'AI şu an yanıt veremiyor';
 
 export const hasKey = () => Boolean(process.env.OPENROUTER_API_KEY);
 
@@ -18,7 +25,7 @@ export function extractJson(text: string): unknown {
 }
 
 /** Modelleri sırayla dener; `parse` null döndürürse sıradakine geçer. */
-export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | null, maxTokens = 700): Promise<T> {
+export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | null, maxTokens = 1200): Promise<T> {
   const models = (process.env.OPENROUTER_MODELS || DEFAULT_MODELS).split(',').map((m) => m.trim()).filter(Boolean);
   let last = 'model yok';
   for (const model of models) {
@@ -29,11 +36,13 @@ export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | nul
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature: 0.6 }),
+        body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature: 0.6, reasoning: { enabled: false } }),
         signal: AbortSignal.timeout(30_000),
       });
       if (!res.ok) {
         last = `${model}: HTTP ${res.status}`;
+        // Günlük ücretsiz hak hesabın tamamı içindir; diğer modelleri denemek boşuna.
+        if (res.status === 429 && (await res.text()).includes('free-models-per-day')) throw new DailyLimit();
         continue;
       }
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
@@ -41,6 +50,7 @@ export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | nul
       if (parsed !== null) return parsed;
       last = `${model}: geçersiz yanıt`;
     } catch (e) {
+      if (e instanceof DailyLimit) throw e;
       last = `${model}: ${e instanceof Error ? e.message : String(e)}`;
     }
   }

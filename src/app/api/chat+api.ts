@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { askJson, hasKey } from '@/server/ai';
+import { aiError, askJson, hasKey } from '@/server/ai';
 import { limited } from '@/server/limit';
 
 const Body = z.object({
@@ -43,6 +43,6 @@ export async function POST(request: Request) {
     return Response.json(out);
   } catch (e) {
     console.error('[chat]', e);
-    return Response.json({ error: 'AI şu an yanıt veremiyor' }, { status: 502 });
+    return Response.json({ error: aiError(e) }, { status: 502 });
   }
 }

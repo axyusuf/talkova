@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { askJson, hasKey } from '@/server/ai';
+import { aiError, askJson, hasKey } from '@/server/ai';
 import { limited } from '@/server/limit';
 
 const Body = z.object({ tr: z.string().max(300), expected: z.string().max(300), answer: z.string().max(300) });
@@ -25,11 +25,11 @@ export async function POST(request: Request) {
         const r = Reply.safeParse(v);
         return r.success ? r.data : null;
       },
-      300,
+      800,
     );
     return Response.json(out);
   } catch (e) {
     console.error('[check]', e);
-    return Response.json({ error: 'AI şu an yanıt veremiyor' }, { status: 502 });
+    return Response.json({ error: aiError(e) }, { status: 502 });
   }
 }
