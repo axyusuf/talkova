@@ -15,9 +15,6 @@ const Check = z.object({
 });
 const Page = z.object({ translations: z.array(z.string()) });
 
-// Türkçesi daha güçlü model önce denenir.
-const TURKISH = ['google/gemma-4-31b-it:free'];
-
 export async function POST(request: Request) {
   const stop = limited();
   if (stop) return stop;
@@ -42,7 +39,6 @@ export async function POST(request: Request) {
           return r.success ? r.data : null;
         },
         900,
-        TURKISH,
       );
       return Response.json(out);
     }
@@ -56,7 +52,6 @@ export async function POST(request: Request) {
         return r.success && r.data.translations.length === data.sentences.length ? r.data : null;
       },
       2500,
-      TURKISH,
     );
     return Response.json(out);
   } catch (e) {
