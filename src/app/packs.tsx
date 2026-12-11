@@ -1,12 +1,12 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Header } from '@/components/Header';
+import { Tile } from '@/components/Tile';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { PACKS } from '@/data/packs';
 import { useStore } from '@/store';
-import { pop, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function PacksScreen() {
   const t = useTheme();
@@ -24,9 +24,7 @@ export default function PacksScreen() {
         return (
           <Card key={p.id} label={p.title} onPress={full ? undefined : () => addWords(p.words)}>
             <Row style={{ gap: 14 }}>
-              <LinearGradient colors={pop(i)} style={{ width: 54, height: 54, borderRadius: 18, borderBottomLeftRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
-                <T size={26}>{p.icon}</T>
-              </LinearGradient>
+              <Tile letter={p.title.charAt(0)} color={i} size={40} />
               <View style={{ flex: 1 }}>
                 <T bold>{p.title}</T>
                 <T muted size={13}>{p.words.slice(0, 3).map((w) => w.en).join(', ')}…</T>

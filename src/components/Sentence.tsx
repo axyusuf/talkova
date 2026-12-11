@@ -5,7 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { get } from '@/services/api';
 import { useStore } from '@/store';
 import { FONT, useTheme } from '@/theme';
-import { Button, T } from './ui';
+import { Button, Surface, T } from './ui';
 
 type Meaning = { word: string; meanings: string[] };
 
@@ -44,7 +44,8 @@ export function Sentence({ text }: { text: string }) {
       {active < 0 && <T muted size={13}>Anlamını görmek istediğin kelimeye dokun.</T>}
       {!!error && <T muted size={14}>{error}</T>}
       {meaning && (
-        <Animated.View key={meaning.word} entering={ZoomIn.duration(200)} style={{ backgroundColor: t.soft, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 8 }}>
+        <Animated.View key={meaning.word} entering={ZoomIn.duration(200)} style={{ backgroundColor: t.soft, borderRadius: 10, padding: 14, gap: 8 }}>
+          <Surface>
           <T bold size={18}>{meaning.word}</T>
           {meaning.meanings.length ? (
             <>
@@ -55,6 +56,7 @@ export function Sentence({ text }: { text: string }) {
           ) : (
             <T muted size={14}>Sözlükte yok (özel isim ya da nadir bir kelime olabilir).</T>
           )}
+          </Surface>
         </Animated.View>
       )}
     </View>

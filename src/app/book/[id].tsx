@@ -5,7 +5,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
 import { Sentence } from '@/components/Sentence';
-import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
+import { Bar, Button, Card, Chip, Row, Screen, Surface, T } from '@/components/ui';
 import { bookById, type Book } from '@/data/books';
 import { tutorById } from '@/data/content';
 import { get, post } from '@/services/api';
@@ -146,15 +146,16 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
         return (
           <Card key={i} style={{ borderColor: t.accent, borderWidth: 2, gap: 10 }}>
             <Sentence text={en} />
-            <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(en, tutor)} />
+            <Button kind="ghost" title="Dinle" onPress={() => void speak(en, tutor)} />
             <TextInput accessibilityLabel="Türkçe çevirin" value={text} onChangeText={(v) => setDrafts((d) => ({ ...d, [i]: v }))} multiline
               placeholder="Türkçesini yaz…" placeholderTextColor={t.muted}
-              style={{ borderWidth: 2, borderColor: t.line, borderRadius: 16, padding: 12, color: t.ink, backgroundColor: t.bg, minHeight: 88, textAlignVertical: 'top', fontFamily: FONT.body, fontSize: 16 }} />
+              style={{ borderWidth: 2, borderColor: t.line, borderRadius: 16, padding: 12, color: t.ink, backgroundColor: t.soft, minHeight: 88, textAlignVertical: 'top', fontFamily: FONT.body, fontSize: 16 }} />
             <Button title={busy ? 'Bakıyorum…' : 'Kontrol et'} disabled={busy || !text.trim()} onPress={() => void check(i, text.trim())} />
             <Button kind="ghost" title="Bilmiyorum, çeviriyi göster" disabled={busy} onPress={() => void show(i)} />
             {shown[i] && reference && <T>Çevirisi: {reference[i]}</T>}
             {score !== undefined && (
-              <Animated.View entering={ZoomIn.duration(240)} style={{ gap: 8, backgroundColor: soft, borderRadius: 16, padding: 14 }}>
+              <Animated.View entering={ZoomIn.duration(240)} style={{ gap: 8, backgroundColor: soft, borderRadius: 10, padding: 14 }}>
+                <Surface>
                 <T size={26} bold color={tone}>%{score}</T>
                 <T bold>Önerilen çeviri</T>
                 <T>{saved?.correct}</T>
@@ -169,6 +170,7 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
                   </>
                 )}
                 {!!words[i] && score >= 90 && <Confetti />}
+                </Surface>
               </Animated.View>
             )}
             {!!note && <T muted size={14}>{note}</T>}

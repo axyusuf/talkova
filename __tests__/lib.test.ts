@@ -1,3 +1,4 @@
+import { buildCrossword, buildSearch, cellsOf, dailyWord, evaluate, huntable, key, lineBetween } from '@/lib/puzzles';
 import { PACKS } from '@/data/packs';
 import { candidates } from '@/lib/lemma';
 import { buildPractice } from '@/lib/practice';
@@ -130,5 +131,59 @@ describe('kelime pratiği', () => {
         if (q.kind === 'letters') expect([...q.letters].sort()).toEqual([...q.word.en].sort());
       });
     }
+  });
+});
+
+describe('bulmacalar', () => {
+  const words = PACKS.flatMap((p) => p.words);
+
+  it('çengel bulmacada kesişen harfler çelişmez ve yan yana yeni kelime oluşmaz', () => {
+    for (let run = 0; run < 25; run++) {
+      const puzzle = buildCrossword(words);
+      expect(puzzle.entries.length).toBeGreaterThanOrEqual(4);
+      expect(puzzle.cols).toBeLessThanOrEqual(10);
+      const grid = new Map<string, string>();
+      for (const entry of puzzle.entries) {
+        for (const cell of cellsOf(entry)) {
+          const k = key(cell.row, cell.col);
+          expect(grid.get(k) ?? cell.letter).toBe(cell.letter);
+          grid.set(k, cell.letter);
+        }
+      }
+      // Izgaradaki her yatay ve dikey harf dizisi sorulan bir kelime olmalı.
+      for (const across of [true, false]) {
+        for (let a = 0; a < (across ? puzzle.rows : puzzle.cols); a++) {
+          let line = '';
+          for (let b = 0; b < (across ? puzzle.cols : puzzle.rows); b++) line += grid.get(across ? key(a, b) : key(b, a)) ?? ' ';
+          for (const run2 of line.split(' ').filter((x) => x.length > 1)) {
+            expect(puzzle.entries.some((e) => e.across === across && e.word === run2)).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('kelime avında kelimeler ızgarada durur', () => {
+    const puzzle = buildSearch(PACKS[0].words);
+    expect(puzzle.words.length).toBeGreaterThanOrEqual(4);
+    for (const w of puzzle.words) {
+      expect(w.cells.map((c) => puzzle.grid[Number(c.split(',')[0])][Number(c.split(',')[1])]).join('')).toBe(w.word);
+    }
+    expect(lineBetween({ row: 0, col: 0 }, { row: 2, col: 2 })).toEqual(['0,0', '1,1', '2,2']);
+    expect(lineBetween({ row: 0, col: 0 }, { row: 1, col: 2 })).toEqual([]);
+  });
+
+  it('kelime avı için seçilen her paket boş olmayan bir av çıkarır', () => {
+    const packs = huntable(PACKS);
+    expect(packs.length).toBeGreaterThanOrEqual(8);
+    for (const p of packs) expect(buildSearch(p.words).words.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('günün kelimesi tahmini doğru boyanır', () => {
+    expect(evaluate('apple', 'apple')).toEqual(['hit', 'hit', 'hit', 'hit', 'hit']);
+    expect(evaluate('lllll', 'hello')).toEqual(['miss', 'miss', 'hit', 'hit', 'miss']);
+    expect(evaluate('olleh', 'hello')).toEqual(['near', 'near', 'hit', 'near', 'near']);
+    expect(dailyWord(words, '2026-12-11').en).toHaveLength(5);
+    expect(dailyWord(words, '2026-12-11')).toBe(dailyWord(words, '2026-12-11'));
   });
 });

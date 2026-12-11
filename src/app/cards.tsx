@@ -27,7 +27,7 @@ export default function CardsScreen() {
   if (!card) {
     return (
       <Screen>
-        <T size={22} bold center>{queue.length ? 'Tekrar bitti 🎉' : 'Şu an tekrar edilecek kart yok. Ders bitirdikçe kartlar eklenir.'}</T>
+        <T size={22} bold center>{queue.length ? 'Tekrar bitti ' : 'Şu an tekrar edilecek kart yok. Ders bitirdikçe kartlar eklenir.'}</T>
       </Screen>
     );
   }
@@ -49,12 +49,12 @@ export default function CardsScreen() {
         <>
           <T size={22} bold>Duyduğunu yaz</T>
           <T muted>{card.tr}</T>
-          <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(card.en, tutor, { slow: true })} />
+          <Button kind="ghost" title="Dinle" onPress={() => void speak(card.en, tutor, { slow: true })} />
           <TextInput accessibilityLabel="Kelime" value={text} onChangeText={setText} editable={!open} autoCorrect={false} autoCapitalize="none"
             style={{ borderWidth: 1, borderColor: t.line, borderRadius: 12, padding: 12, color: t.ink, backgroundColor: t.card, fontSize: 20 }} />
           {open ? (
             <>
-              <T size={20} bold color={correct ? t.good : t.bad}>{correct ? 'Doğru!' : `Doğrusu: ${card.en}`}</T>
+              <T size={20} bold color={correct ? t.amber : t.alert}>{correct ? 'Doğru!' : `Doğrusu: ${card.en}`}</T>
               <Button title="Devam" onPress={() => answer(correct)} />
             </>
           ) : (
@@ -64,7 +64,7 @@ export default function CardsScreen() {
       ) : (
         <>
           <Flip key={card.en} front={card.en} back={card.tr} flipped={open} color={index} onPress={() => setOpen(true)} />
-          <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(card.en, tutor)} />
+          <Button kind="ghost" title="Dinle" onPress={() => void speak(card.en, tutor)} />
           {open && (
             <Row style={{ justifyContent: 'center' }}>
               <Button kind="ghost" title="Bilemedim" onPress={() => answer(false)} />

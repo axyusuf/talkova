@@ -51,7 +51,7 @@ function Mixed({ again }: { again: () => void }) {
   if (!question) {
     return (
       <Screen overlay={<Confetti />}>
-        <Header title="Tur bitti!" subtitle={`${right}/${questions.length} doğru`} right={<T size={44}>{right >= questions.length * 0.8 ? '🏆' : '💪'}</T>} />
+        <Header title="Tur bitti!" subtitle={`${right}/${questions.length} doğru`} />
         <Button title="Yeni tur (farklı sorular)" onPress={again} />
       </Screen>
     );
@@ -89,13 +89,13 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
     if (next.length === q.letters.length) setOk(next.map((k) => q.letters[k]).join('') === q.word.en);
   }
 
-  const prompt = q.kind === 'reverse' || q.kind === 'letters' ? q.word.tr : q.kind === 'listen' ? '🎧' : q.word.en;
+  const prompt = q.kind === 'reverse' || q.kind === 'letters' ? q.word.tr : q.kind === 'listen' ? 'Dinle' : q.word.en;
   const answer = q.kind === 'reverse' ? q.word.en : q.word.tr;
 
   return (
     <View style={{ gap: 12 }}>
       <Header title={prompt} subtitle={TITLES[q.kind]} />
-      {q.kind === 'listen' && <Button kind="ghost" title="🔊 Tekrar dinle" onPress={() => void speak(q.word.en, tutor, { slow: true })} />}
+      {q.kind === 'listen' && <Button kind="ghost" title="Tekrar dinle" onPress={() => void speak(q.word.en, tutor, { slow: true })} />}
 
       {(q.kind === 'meaning' || q.kind === 'reverse' || q.kind === 'listen') &&
         q.options.map((o) => (
@@ -177,7 +177,7 @@ function Speed({ again }: { again: () => void }) {
   if (over) {
     return (
       <Screen overlay={<Confetti />}>
-        <Header title={`${score} puan`} subtitle={`En iyi: ${Math.max(speedBest, score)} · ${index} soru`} right={<T size={44}>⚡</T>} />
+        <Header title={`${score} puan`} subtitle={`En iyi: ${Math.max(speedBest, score)} · ${index} soru`} />
         <Button title="Bir daha" onPress={again} />
       </Screen>
     );
@@ -188,12 +188,12 @@ function Speed({ again }: { again: () => void }) {
       <Bar value={left / SPEED_SECONDS} colors={['#FFB627', '#FF5D8F']} />
       <Row style={{ justifyContent: 'space-between' }}>
         <T bold>⏱ {left} sn</T>
-        <T bold color={t.accent}>{score} puan {combo >= 5 ? `· 🔥 x${1 + Math.floor(combo / 5)}` : ''}</T>
+        <T bold color={t.amber}>{score} puan {combo >= 5 ? `· x${1 + Math.floor(combo / 5)}` : ''}</T>
       </Row>
       {q.kind === 'truefalse' && <Header title={q.word.en} subtitle={q.shown} />}
       <Button title="✓ Doğru" onPress={() => answer(true)} />
       <Button kind="ghost" title="✗ Yanlış" onPress={() => answer(false)} />
-      {!!last && <T color={t.bad} center>Az önceki: {last}</T>}
+      {!!last && <T color={t.alert} center>Az önceki: {last}</T>}
     </Screen>
   );
 }

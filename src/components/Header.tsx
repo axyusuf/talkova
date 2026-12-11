@@ -1,24 +1,23 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { BRAND } from '@/theme';
+import { useTheme } from '@/theme';
 import { T } from './ui';
 
-/** Sayfa başlığı bir konuşma balonudur: sol alt köşesi "kuyruk". */
-export function Header({ title, subtitle, right, children, colors = BRAND }: {
-  title: string; subtitle?: string; right?: ReactNode; children?: ReactNode; colors?: readonly [string, string, ...string[]];
-}) {
+/** Kutusuz başlık: doğrudan çuhaya yazılır, altında taş renginde kısa bir çizgi. */
+export function Header({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
+  const t = useTheme();
   return (
-    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 30, borderBottomLeftRadius: 6, padding: 20, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <T size={28} bold color="#FFFFFF">{title}</T>
-          {!!subtitle && <T size={15} color="#FFFFFF">{subtitle}</T>}
+    <View style={{ gap: 8, paddingTop: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T size={title.length > 24 ? 24 : 32} bold>{title}</T>
+          {!!subtitle && <T size={15} muted>{subtitle}</T>}
         </View>
         {right}
       </View>
+      <View style={{ width: 56, height: 5, backgroundColor: t.amber, borderRadius: 2 }} />
       {children}
-    </LinearGradient>
+    </View>
   );
 }

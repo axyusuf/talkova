@@ -5,12 +5,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View,
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Aurora } from '@/components/Aurora';
 
 import { Avatar } from '@/components/Avatar';
 import { MicButton } from '@/components/MicButton';
 import { Wave } from '@/components/Wave';
-import { Button, Chip, Row, T } from '@/components/ui';
+import { Button, Chip, Row, Surface, T } from '@/components/ui';
 import { SCENARIOS, tutorById } from '@/data/content';
 import { ApiError, post } from '@/services/api';
 import { useVoice } from '@/services/recorder';
@@ -31,7 +30,7 @@ export default function ChatScreen() {
   const t = useTheme();
   const { id, topic } = useLocalSearchParams<{ id: string; topic?: string }>();
   const scenario = SCENARIOS.find((s) => s.id === id) ?? {
-    id: 'custom', title: 'Kendi senaryon', emoji: '✨',
+    id: 'custom', title: 'Kendi senaryon', emoji: '',
     prompt: `Role play this situation described by the learner: ${topic ?? 'free talk'}`,
     opener: 'Great, let us practise your scenario. You can start whenever you are ready.',
   };
@@ -103,14 +102,13 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: t.bg }}>
-      <Aurora />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <LinearGradient colors={BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={{ marginHorizontal: 12, borderRadius: 24, borderBottomLeftRadius: 6, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          style={{ marginHorizontal: 12, borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar tutor={tutor} size={72} speaking={speaking} />
           <View style={{ flex: 1 }}>
             <T size={20} bold color="#FFFFFF">{tutor.name}</T>
-            <T size={14} color="#FFFFFF">{scenario.emoji} {scenario.title}</T>
+            <T size={14} color="#FFFFFF">{scenario.title}</T>
             {speaking && <View style={{ transform: [{ scale: 0.7 }], transformOrigin: 'left' }}><Wave /></View>}
           </View>
         </LinearGradient>
@@ -126,20 +124,22 @@ export default function ChatScreen() {
                   </LinearGradient>
                 ) : (
                   <View style={{ backgroundColor: t.card, borderRadius: 22, borderBottomLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 16, boxShadow: '0px 6px 16px rgba(63, 38, 160, 0.12)' }}>
-                    <T>{m.content}</T>
-                    {shownTr.includes(i) && !!m.tr && <T muted size={14}>{m.tr}</T>}
+                    <Surface>
+                      <T>{m.content}</T>
+                      {shownTr.includes(i) && !!m.tr && <T muted size={14}>{m.tr}</T>}
+                    </Surface>
                   </View>
                 )}
                 {!mine && (
                   <Row>
-                    <Action label="🔊 Dinle" onPress={() => say(m.content)} />
-                    <Action label="🐢 Yavaş" onPress={() => say(m.content, true)} />
+                    <Action label="Dinle" onPress={() => say(m.content)} />
+                    <Action label="Yavaş" onPress={() => say(m.content, true)} />
                     {!!m.tr && <Action label="Türkçe" onPress={() => setShownTr((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))} />}
                   </Row>
                 )}
                 {m.fixes?.map((f, k) => (
                   <Animated.View key={k} entering={ZoomIn.duration(240)} style={{ backgroundColor: t.warnSoft, borderRadius: 16, padding: 12 }}>
-                    <T size={14} color={t.warn}>💡 {f.wrong} → <T size={14} bold color={t.warn}>{f.right}</T></T>
+                    <T size={14} color={t.warn}>{f.wrong} → <T size={14} bold color={t.warn}>{f.right}</T></T>
                     {!!f.why && <T size={13} color={t.warn}>{f.why}</T>}
                   </Animated.View>
                 ))}
@@ -147,10 +147,10 @@ export default function ChatScreen() {
             );
           })}
           {busy && <T muted>{tutor.name} yazıyor…</T>}
-          {!!error && <T color={t.bad}>{error}</T>}
+          {!!error && <T color={t.alert}>{error}</T>}
         </ScrollView>
         <View style={{ padding: 12, gap: 8, backgroundColor: t.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, boxShadow: '0px -6px 20px rgba(63, 38, 160, 0.12)' }}>
-          <MicButton state={voice.state} error={voice.error} onPress={() => void voice.toggle()} />
+          <Surface><MicButton state={voice.state} error={voice.error} onPress={() => void voice.toggle()} /></Surface>
           <Row>
             <TextInput
               accessibilityLabel="Mesaj"
@@ -159,7 +159,7 @@ export default function ChatScreen() {
               onSubmitEditing={() => void send(text)}
               placeholder="ya da İngilizce yaz…"
               placeholderTextColor={t.muted}
-              style={{ flex: 1, borderWidth: 2, borderColor: t.line, borderRadius: 18, padding: 12, color: t.ink, backgroundColor: t.bg, fontFamily: FONT.body }}
+              style={{ flex: 1, borderWidth: 2, borderColor: t.line, borderRadius: 18, padding: 12, color: t.ink, backgroundColor: t.soft, fontFamily: FONT.body }}
             />
             <Button title="Gönder" disabled={busy || !text.trim()} onPress={() => void send(text)} />
           </Row>
@@ -172,8 +172,8 @@ export default function ChatScreen() {
 function Action({ label, onPress }: { label: string; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ backgroundColor: t.soft, borderRadius: 12, paddingVertical: 5, paddingHorizontal: 10 }}>
-      <T size={13}>{label}</T>
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ backgroundColor: t.soft, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 }}>
+      <Surface><T size={13}>{label}</T></Surface>
     </Pressable>
   );
 }

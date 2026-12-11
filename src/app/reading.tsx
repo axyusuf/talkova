@@ -53,7 +53,7 @@ export default function ReadingScreen() {
 
   return (
     <Screen>
-      <Header title={reading.title} subtitle={`Okuma · ${level}`} right={<T size={40}>📖</T>} colors={['#067A63', '#10B38A', '#1AA3E0']} />
+      <Header title={reading.title} subtitle={`Okuma · ${level}`} />
       <Card>
         <Text style={{ color: t.ink, fontSize: 18, lineHeight: 30, fontFamily: FONT.body }}>
           {reading.text.split(' ').map((token, i) => {
@@ -68,7 +68,7 @@ export default function ReadingScreen() {
         </Text>
       </Card>
       {meaning ? <T bold>{meaning.en}: {meaning.tr} <T muted size={13}>(kartlarına eklendi)</T></T> : <T muted size={14}>Altı çizili kelimeye dokun.</T>}
-      <Button kind="ghost" title="🔊 Metni dinle" onPress={() => void speak(reading.text, tutor)} />
+      <Button kind="ghost" title="Metni dinle" onPress={() => void speak(reading.text, tutor)} />
       <Button kind="ghost" title="Durdur" onPress={stopSpeaking} />
       {reading.questions.map((q, i) => (
         <Card key={`${reading.title}-${i}`}>

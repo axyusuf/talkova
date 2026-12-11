@@ -29,7 +29,7 @@ export function Flip({ front, back, flipped, onPress, color }: { front: string; 
 
 function Face({ colors, big, small }: { colors: readonly [string, string]; big: string; small: string }) {
   return (
-    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: 28, padding: 20, justifyContent: 'center' }}>
+    <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, borderRadius: 10, padding: 20, justifyContent: 'center' }}>
       <View style={{ gap: 8 }}>
         <T size={34} bold center color="#FFFFFF">{big}</T>
         <T center color="#FFFFFF">{small}</T>

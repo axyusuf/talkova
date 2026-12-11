@@ -6,6 +6,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
+import { Tile } from '@/components/Tile';
 import { Bar, Bouncy, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, type Unit } from '@/data/units';
@@ -44,7 +45,7 @@ function Lesson({ unit }: { unit: Unit }) {
   if (!queue) {
     return (
       <Screen>
-        <Header title={unit.title} subtitle={`${unit.level} · ${unit.grammar}`} right={<T size={40}>📘</T>} />
+        <Header title={unit.title} subtitle={`${unit.level} · ${unit.grammar}`} right={<Tile letter={unit.level} color={0} size={44} />} />
         <Card style={{ backgroundColor: t.warnSoft, borderColor: t.warnSoft }}>
           <T bold color={t.warn}>Kural</T>
           <T>{unit.note}</T>
@@ -54,9 +55,9 @@ function Lesson({ unit }: { unit: Unit }) {
           {unit.words.map((w, i) => (
             <View key={w.en} style={{ flexGrow: 1, flexBasis: '45%' }}>
               <Bouncy label={w.en} onPress={() => void speak(w.en, tutor)}>
-                <LinearGradient colors={pop(i)} style={{ borderRadius: 20, padding: 14, minHeight: 96, justifyContent: 'center' }}>
+                <LinearGradient colors={pop(i)} style={{ borderRadius: 10, padding: 14, minHeight: 96, justifyContent: 'center' }}>
                   <T size={20} bold color="#FFFFFF">{w.en}</T>
-                  <T size={14} color="#FFFFFF">{w.tr} 🔊</T>
+                  <T size={14} color="#FFFFFF">{w.tr}</T>
                 </LinearGradient>
               </Bouncy>
             </View>
@@ -71,8 +72,7 @@ function Lesson({ unit }: { unit: Unit }) {
   if (index >= queue.length) {
     return (
       <Screen overlay={<Confetti />}>
-        <T size={48} center>🎉</T>
-        <T size={26} bold center>Ders tamam!</T>
+        <T size={30} bold center>Ders tamam!</T>
         <T center muted>İlk denemede %{score} doğru</T>
         <Button title="Telaffuz pratiği yap" onPress={() => router.replace({ pathname: '/pronunciation', params: { unit: unit.id } })} />
         <Button kind="ghost" title="Ana sayfaya dön" onPress={() => router.back()} />
@@ -149,7 +149,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
       {(e.kind === 'choice' || e.kind === 'listen_choice') && (
         <>
           <T size={22} bold>{e.kind === 'choice' ? e.prompt : 'Hangisini duydun?'}</T>
-          {e.kind === 'listen_choice' && <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(e.say, tutor)} />}
+          {e.kind === 'listen_choice' && <Button kind="ghost" title="Dinle" onPress={() => void speak(e.say, tutor)} />}
           {e.options.map((o) => (
             <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.answer, (e.kind === 'choice' && e.why) || meaning(o))}
               tone={result && o === e.answer ? 'good' : undefined} />
@@ -160,7 +160,7 @@ function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exerci
       {e.kind === 'build' && (
         <>
           <T size={20} bold>{e.prompt}</T>
-          {e.say ? <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(e.say!, tutor)} /> : <T muted>İngilizce cümleyi kur</T>}
+          {e.say ? <Button kind="ghost" title="Dinle" onPress={() => void speak(e.say!, tutor)} /> : <T muted>İngilizce cümleyi kur</T>}
           <Row wrap style={{ minHeight: 52, borderBottomWidth: 1, borderColor: t.line, paddingBottom: 8 }}>
             {picked.map((i) => <Chip key={i} label={e.words[i]} selected disabled={!!result} onPress={() => toggle(i)} />)}
           </Row>

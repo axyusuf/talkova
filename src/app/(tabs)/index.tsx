@@ -1,26 +1,19 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { BookOpen, Check, Languages, Layers, Lock, MessageCircle, Mic, Package, Play, Shuffle, Zap } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Bar, Bouncy, Button, Card, Parallax, Row, Screen, T } from '@/components/ui';
-import { Wave } from '@/components/Wave';
+import { Tile, TileWord } from '@/components/Tile';
+import { Bar, Bouncy, Button, Card, Row, Screen, Surface, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { UNITS, unitsFor } from '@/data/units';
 import { dayKey, dueCards, streak } from '@/lib/leitner';
 import { useStore } from '@/store';
-import { BRAND, pop, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
-const TILES = [
-  { title: 'Karışık oyun', hint: 'hep farklı', Icon: Shuffle, href: '/practice', color: 0 },
-  { title: 'Hız turu', hint: '60 saniye', Icon: Zap, href: '/practice?mode=speed', color: 4 },
-  { title: 'Kitap çevir', hint: '40 klasik', Icon: Languages, href: '/books', color: 1 },
-  { title: 'Telaffuz', hint: 'sesli puan', Icon: Mic, href: '/pronunciation', color: 3 },
-  { title: 'Kartlar', hint: 'kelime tekrarı', Icon: Layers, href: '/cards', color: 2 },
-  { title: 'Okuma', hint: 'kısa metin', Icon: BookOpen, href: '/reading', color: 4 },
-  { title: 'Paketler', hint: '360 kelime', Icon: Package, href: '/packs', color: 3 },
-  { title: 'Sohbet', hint: 'sahne seç', Icon: MessageCircle, href: '/talk', color: 1 },
+const PUZZLES = [
+  { title: 'Çengel bulmaca', letter: 'Ç', color: 0, href: '/crossword' },
+  { title: 'Kelime avı', letter: 'A', color: 1, href: '/wordsearch' },
+  { title: 'Günün kelimesi', letter: '?', color: 3, href: '/daily' },
 ] as const;
 
 export default function HomeScreen() {
@@ -34,50 +27,67 @@ export default function HomeScreen() {
   const word = UNITS.flatMap((u) => (u.level === units[0].level ? u.words : []))[new Date().getDate() % 18];
   const due = dueCards(cards).length;
 
+  const work = [
+    { title: 'Kitap çevir', note: '40 klasik', href: '/books' },
+    { title: 'Karışık oyun', note: 'her turda farklı', href: '/practice' },
+    { title: 'Hız turu', note: '60 saniye', href: '/practice?mode=speed' },
+    { title: 'Kelime kartları', note: due ? `${due} kart bekliyor` : 'tekrar yok', href: '/cards' },
+    { title: 'Telaffuz', note: 'sesli puan', href: '/pronunciation' },
+    { title: 'Okuma', note: 'kısa metin', href: '/reading' },
+    { title: 'Kelime paketleri', note: '360 kelime', href: '/packs' },
+  ] as const;
+
   return (
-    <Screen top bar={<Row style={{ justifyContent: 'space-between' }}><T bold>Konuşkan</T><T bold color={t.accent}>{Math.floor(today / 60)}/{minutes} dk · 🔥 {days}</T></Row>}>
-      <Parallax>
-      <LinearGradient colors={BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 30, padding: 20, gap: 14 }}>
-        <Row>
-          <Avatar tutor={tutor} size={72} />
-          {/* Öğretmenin konuşma balonu */}
-          <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 20, borderBottomLeftRadius: 4, padding: 12 }}>
-            <T size={22} bold color="#1A1447">Hi there!</T>
-            <T size={14} color="#625C8A">{tutor.name} seni bekliyor</T>
-          </View>
+    <Screen top>
+      <View style={{ gap: 12, paddingTop: 6 }}>
+        <TileWord word="konuşkan" size={36} />
+        <Row style={{ gap: 12 }}>
+          <Avatar tutor={tutor} size={56} />
+          <T style={{ flex: 1 }}>{tutor.name} seni bekliyor. İki çift laf edelim mi?</T>
         </Row>
-        <Wave />
+      </View>
+
+      <View style={{ gap: 6 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <T bold color="#FFFFFF">Bugün {Math.floor(today / 60)}/{minutes} dk</T>
-          <T bold color="#FFFFFF">🔥 {days} gün</T>
+          <T size={14} muted>Bugün {Math.floor(today / 60)}/{minutes} dakika</T>
+          <T size={14} muted>{days} günlük seri</T>
         </Row>
-        <Bar value={today / (minutes * 60)} colors={['#FFB627', '#FFE27A']} />
-      </LinearGradient>
-      </Parallax>
+        <Bar value={today / (minutes * 60)} />
+      </View>
 
       <Button title="Konuşmaya başla" onPress={() => router.push('/chat/free')} />
 
-      <Row wrap style={{ gap: 12 }}>
-        {TILES.map(({ title, hint, Icon, href, color }) => (
-          <View key={title} style={{ flexGrow: 1, flexBasis: '45%' }}>
-            <Bouncy label={title} onPress={() => router.push(href)}>
-              <LinearGradient colors={pop(color)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 16, gap: 8, minHeight: 112 }}>
-                <Icon color="#FFFFFF" size={28} />
-                <View>
-                  <T bold color="#FFFFFF">{title}</T>
-                  <T size={13} color="#FFFFFF">{title === 'Kartlar' && due > 0 ? `${due} kart bekliyor` : hint}</T>
-                </View>
-              </LinearGradient>
+      <T size={22} bold>Bulmacalar</T>
+      {/* Istaka: taşların dizildiği ahşap raf */}
+      <View style={{ backgroundColor: '#A9743F', borderRadius: 10, borderBottomWidth: 10, borderBottomColor: '#6F4720', padding: 12, flexDirection: 'row', gap: 8 }}>
+        {PUZZLES.map((p) => (
+          <View key={p.title} style={{ flex: 1 }}>
+            <Bouncy label={p.title} onPress={() => router.push(p.href)} style={{ alignItems: 'center', gap: 6 }}>
+              <Tile letter={p.letter} color={p.color} size={58} />
+              <T size={13} bold center color="#FFF8E8">{p.title}</T>
             </Bouncy>
           </View>
         ))}
-      </Row>
+      </View>
+
+      <T size={22} bold>Çalış</T>
+      <Card style={{ paddingVertical: 4, gap: 0 }}>
+        {work.map((w, i) => (
+          <Bouncy key={w.title} label={w.title} onPress={() => router.push(w.href)}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <Surface>
+              <T bold>{w.title}</T>
+              <T size={13} muted>{w.note}  ›</T>
+            </Surface>
+          </Bouncy>
+        ))}
+      </Card>
 
       {word && (
-        <Card style={{ backgroundColor: t.warnSoft, borderColor: t.warnSoft }}>
-          <T size={13} color={t.warn}>Günün kelimesi</T>
-          <T size={28} bold>{word.en}</T>
-          <T color={t.warn}>{word.tr}</T>
+        <Card>
+          <T size={13} muted>Bir kelime daha</T>
+          <T size={30} bold color={t.accent}>{word.en}</T>
+          <T>{word.tr}</T>
         </Card>
       )}
 
@@ -85,14 +95,11 @@ export default function HomeScreen() {
       {units.map((u, i) => {
         const finished = u.id in done;
         const locked = i > 0 && !(units[i - 1].id in done) && !finished;
-        const Icon = finished ? Check : locked ? Lock : Play;
         return (
           <Card key={u.id} label={u.title} onPress={locked ? undefined : () => router.push({ pathname: '/unit/[id]', params: { id: u.id } })}
-            style={[locked && { opacity: 0.55 }, u.id === nextUnit?.id && { borderColor: t.accent, borderWidth: 2 }]}>
+            style={[locked && { opacity: 0.55 }, u.id === nextUnit?.id && { borderBottomColor: t.amber, borderBottomWidth: 7 }]}>
             <Row style={{ gap: 14 }}>
-              <LinearGradient colors={locked ? [t.muted, t.muted] : pop(i)} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon color="#FFFFFF" size={22} />
-              </LinearGradient>
+              <Tile letter={finished ? '✓' : String(i + 1)} color={finished ? 1 : locked ? 2 : 0} size={34} />
               <View style={{ flex: 1 }}>
                 <T bold>{u.title}</T>
                 <T muted size={14}>{u.grammar}</T>

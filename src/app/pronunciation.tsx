@@ -43,7 +43,7 @@ export default function PronunciationScreen() {
   if (!target) {
     return (
       <Screen>
-        <T size={22} bold center>{items.length ? 'Bu tur bitti 🎉' : 'Henüz hatalı kelimen yok.'}</T>
+        <T size={22} bold center>{items.length ? 'Bu tur bitti ' : 'Henüz hatalı kelimen yok.'}</T>
       </Screen>
     );
   }
@@ -53,8 +53,8 @@ export default function PronunciationScreen() {
     <Screen>
       <Header title={target} subtitle={`${index + 1}/${items.length} · Dinle, sonra sen söyle`} />
       <Row>
-        <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(target, tutor)} />
-        <Button kind="ghost" title="🐢 Yavaş" onPress={() => void speak(target, tutor, { slow: true })} />
+        <Button kind="ghost" title="Dinle" onPress={() => void speak(target, tutor)} />
+        <Button kind="ghost" title="Yavaş" onPress={() => void speak(target, tutor, { slow: true })} />
       </Row>
       <MicButton state={voice.state} error={voice.error} onPress={() => void voice.toggle()} />
       {result && (

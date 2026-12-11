@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, Ear, Languages, Layers, Mic, Package, Shuffle, Target, Zap } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Ear, Grid3x3, Languages, Layers, Mic, Package, Search, Shuffle, SpellCheck, Target, Zap } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Header } from '@/components/Header';
@@ -14,6 +14,9 @@ export default function PracticeScreen() {
   const { cards, mistakes } = useStore();
   const due = dueCards(cards).length;
   const items = [
+    { title: 'Çengel bulmaca', sub: 'Türkçesinden İngilizcesini bul', Icon: Grid3x3, go: () => router.push('/crossword') },
+    { title: 'Kelime avı', sub: 'Harf tablosunda kelime ara', Icon: Search, go: () => router.push('/wordsearch') },
+    { title: 'Günün kelimesi', sub: '6 denemede 5 harf', Icon: SpellCheck, go: () => router.push('/daily') },
     { title: 'Karışık oyun', sub: 'Her turda farklı sorular', Icon: Shuffle, go: () => router.push('/practice') },
     { title: 'Hız turu', sub: '60 saniye, kaç puan?', Icon: Zap, go: () => router.push({ pathname: '/practice', params: { mode: 'speed' } }) },
     { title: 'Kelime paketleri', sub: 'Konu seç, kartlarına ekle', Icon: Package, go: () => router.push('/packs') },
@@ -30,7 +33,7 @@ export default function PracticeScreen() {
       {items.map(({ title, sub, Icon, go }, i) => (
         <Card key={title} label={title} onPress={go}>
           <Row style={{ gap: 14 }}>
-            <LinearGradient colors={pop(i)} style={{ width: 56, height: 56, borderRadius: 20, borderBottomLeftRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+            <LinearGradient colors={pop(i)} style={{ width: 56, height: 56, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
               <Icon color="#FFFFFF" size={26} />
             </LinearGradient>
             <View style={{ flex: 1 }}>

@@ -11,3 +11,6 @@ if (-not ($env:PATH -split ';' | Where-Object { $_ -eq $nodeDir })) {
   $env:PATH = "$nodeDir;$env:PATH"
 }
 Write-Host "Konuşkan toolchain: node $(node -v), npm $(npm -v)"
+
+# Metro 2 GB sinirinda "heap out of memory" ile kapaniyordu.
+$env:NODE_OPTIONS = "--max-old-space-size=4096"

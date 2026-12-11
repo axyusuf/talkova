@@ -37,7 +37,7 @@ export default function ProfileScreen() {
       </Card>
       <T size={20} bold>Öğretmen</T>
       {TUTORS.map((x) => (
-        <Card key={x.id} label={x.name} style={tutorId === x.id ? { borderColor: t.accent, borderWidth: 2 } : undefined}
+        <Card key={x.id} label={x.name} style={tutorId === x.id ? { borderBottomWidth: 7, borderBottomColor: t.amber } : undefined}
           onPress={() => { set({ tutorId: x.id }); void speak(`Hi, I am ${x.name}.`, x); }}>
           <Row style={{ gap: 14 }}>
             <Avatar tutor={x} size={60} />

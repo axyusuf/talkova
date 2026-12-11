@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Header } from '@/components/Header';
-import { Bar, Button, Card, Row, Screen, T } from '@/components/ui';
+import { Tile } from '@/components/Tile';
+import { Bar, Button, Card, Row, Screen, Surface, T } from '@/components/ui';
 import { addDays, dayKey, streak } from '@/lib/leitner';
 import { useStore, type Skill } from '@/store';
 import { BRAND, pop, useTheme } from '@/theme';
@@ -32,10 +33,10 @@ export default function ProgressScreen() {
 
   return (
     <Screen top>
-      <Header title="İlerleme" subtitle={days > 0 ? `${days} gündür aralıksız. Devam!` : 'İlk adımı bugün at.'} right={<T size={44}>{days > 0 ? '🔥' : '🌱'}</T>} />
+      <Header title="İlerleme" subtitle={days > 0 ? `${days} gündür aralıksız. Devam!` : 'İlk adımı bugün at.'} right={<Tile letter={String(days)} color={0} size={48} />} />
       <Row style={{ alignItems: 'stretch', gap: 10 }}>
         {[['Seri', `${days} gün`], ['XP', String(total)], ['Süre', `${minutes} dk`]].map(([k, v], i) => (
-          <LinearGradient key={k} colors={pop(i + 1)} style={{ flex: 1, borderRadius: 20, padding: 14 }}>
+          <LinearGradient key={k} colors={pop(i + 1)} style={{ flex: 1, borderRadius: 10, padding: 14 }}>
             <T size={13} color="#FFFFFF">{k}</T>
             <T size={22} bold color="#FFFFFF">{v}</T>
           </LinearGradient>
@@ -74,11 +75,11 @@ export default function ProgressScreen() {
       <Row wrap style={{ gap: 10 }}>
         {milestones.map((m, i) => (
           <View key={m.label} accessible accessibilityLabel={`${m.label}: ${m.ok ? 'kazanıldı' : 'kilitli'}`}
-            style={{ flexGrow: 1, flexBasis: '28%', alignItems: 'center', gap: 6, padding: 12, borderRadius: 20, backgroundColor: t.card, opacity: m.ok ? 1 : 0.55 }}>
+            style={{ flexGrow: 1, flexBasis: '28%', alignItems: 'center', gap: 6, padding: 12, borderRadius: 10, backgroundColor: t.card, opacity: m.ok ? 1 : 0.55 }}>
             <LinearGradient colors={m.ok ? pop(i) : [t.muted, t.muted]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
-              <T size={24}>{m.ok ? '🏅' : '🔒'}</T>
+              <T size={24} bold color="#FBF6E9">{m.ok ? '✓' : '·'}</T>
             </LinearGradient>
-            <T size={13} center>{m.label}</T>
+            <Surface><T size={13} center>{m.label}</T></Surface>
           </View>
         ))}
       </Row>

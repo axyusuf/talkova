@@ -1,28 +1,23 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
 import { Header } from '@/components/Header';
+import { Tile } from '@/components/Tile';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
-import { Wave } from '@/components/Wave';
 import { SCENARIOS } from '@/data/content';
-import { pop, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function TalkScreen() {
   const t = useTheme();
   const [custom, setCustom] = useState('');
   return (
     <Screen top>
-      <Header title="Konuş" subtitle="Bir sahne seç, gerisi sohbet.">
-        <Wave />
-      </Header>
+      <Header title="Konuş" subtitle="Bir sahne seç, gerisi sohbet." />
       {SCENARIOS.map((s, i) => (
         <Card key={s.id} label={s.title} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: s.id } })}>
           <Row style={{ gap: 14 }}>
-            <LinearGradient colors={pop(i)} style={{ width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
-              <T size={24}>{s.emoji}</T>
-            </LinearGradient>
+            <Tile letter={s.title.charAt(0)} color={i} size={40} />
             <T bold>{s.title}</T>
           </Row>
         </Card>

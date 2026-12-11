@@ -24,7 +24,7 @@ export function MicButton({ state, error, onPress }: { state: 'idle' | 'recordin
           </LinearGradient>
         </Bouncy>
       </View>
-      <T size={13} muted={!error} color={error ? t.bad : undefined}>{error || label}</T>
+      <T size={13} muted={!error} color={error ? t.accent : undefined}>{error || label}</T>
     </View>
   );
 }
