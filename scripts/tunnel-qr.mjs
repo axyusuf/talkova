@@ -22,7 +22,7 @@ try {
 }
 const OUT = fileURLToPath(new URL(`../QR - ${appName.replace(/[<>:"/\\|?*]/g, "")}.png`, import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const isTunnelHost = (h) => /\.(expo\.app|exp\.direct)$/i.test(h);
+const isTunnelHost = (h) => /\.(trycloudflare\.com|expo\.app|exp\.direct)$/i.test(h);
 
 // Manifest'teki hostUri, tunnel hazır olunca tunnel adresini verir (öncesinde LAN IP).
 async function tunnelInfo() {
@@ -68,7 +68,7 @@ while (Date.now() < deadline) {
   if (info) {
     const { host } = info;
     // Expo Go, https tunnel için "exps", http (ngrok) için "exp" şeması ister.
-    const url = `${host.split(":")[0].endsWith(".expo.app") ? "exps" : "exp"}://${host}`;
+    const url = `${host.split(":")[0].endsWith(".exp.direct") ? "exp" : "exps"}://${host}`;
     await warmBundles(info.bundle);
     await QRCode.toFile(OUT, url, { width: 480, margin: 2 });
     console.log(`Expo Go adresi: ${url}  (QR: ${OUT})`);
