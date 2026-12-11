@@ -22,8 +22,14 @@ try {
   Write-Host "Tunel: $url"
   $env:EXPO_PACKAGER_PROXY_URL = $url
   Start-Process -FilePath (Get-Command node).Source -ArgumentList @(".\scripts\tunnel-qr.mjs", "$port") -WorkingDirectory (Get-Location) -WindowStyle Hidden
-  npx expo start --port $port
-  # Pencere hemen kapanmasin: sunucu durursa hata okunabilsin.
+  # Sunucu bellekten cokerse (kod 0 disinda) yeniden acilir; tunel ve QR ayni kalir. En fazla 20 kez.
+  for ($try = 1; $try -le 20; $try++) {
+    npx expo start --port $port
+    if ($LASTEXITCODE -eq 0) { break }
+    Write-Host "Sunucu kapandi (kod $LASTEXITCODE). 5 saniye icinde yeniden aciliyor..."
+    Start-Sleep -Seconds 5
+  }
+  # Pencere hemen kapanmasin: hata okunabilsin.
   Read-Host 'Sunucu kapandi. Yukaridaki yazilari kopyala, sonra Enter'
 }
 finally {

@@ -6,7 +6,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
-import { Tile } from '@/components/Tile';
+import { Planet } from '@/components/Planet';
 import { Bar, Bouncy, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, type Unit } from '@/data/units';
@@ -45,7 +45,7 @@ function Lesson({ unit }: { unit: Unit }) {
   if (!queue) {
     return (
       <Screen>
-        <Header title={unit.title} subtitle={`${unit.level} · ${unit.grammar}`} right={<Tile letter={unit.level} color={0} size={44} />} />
+        <Header title={unit.title} subtitle={`${unit.level} · ${unit.grammar}`} right={<Planet letter={unit.level} color={1} size={52} ring />} />
         <Card style={{ backgroundColor: t.warnSoft, borderColor: t.warnSoft }}>
           <T bold color={t.warn}>Kural</T>
           <T>{unit.note}</T>

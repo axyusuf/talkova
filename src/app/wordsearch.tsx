@@ -61,7 +61,7 @@ function Hunt({ again }: { again: () => void }) {
                 <Pressable key={col} accessibilityRole="button" accessibilityLabel={`${letter}, satır ${row + 1} sütun ${col + 1}`} onPress={() => tap(row, col)}
                   style={{ width: size - 2, height: size - 2, margin: 1, borderRadius: 5, borderBottomWidth: 3, borderBottomColor: color ?? t.edge, backgroundColor: color ?? (picked ? t.amber : t.card), alignItems: 'center', justifyContent: 'center' }}>
                   <Surface>
-                    <T size={size * 0.44} color={color ? t.accentInk : t.ink} style={{ fontFamily: FONT.display }}>{letter.toUpperCase()}</T>
+                    <T size={size * 0.44} color={color ? '#FFFFFF' : picked ? t.accentInk : t.ink} style={{ fontFamily: FONT.display }}>{letter.toUpperCase()}</T>
                   </Surface>
                 </Pressable>
               );

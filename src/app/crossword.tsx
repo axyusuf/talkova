@@ -3,7 +3,7 @@ import { Pressable, View, useWindowDimensions } from 'react-native';
 
 import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
-import { Tile } from '@/components/Tile';
+import { Planet } from '@/components/Planet';
 import { Bouncy, Button, Card, Chip, Row, Screen, Surface, T } from '@/components/ui';
 import { PACKS } from '@/data/packs';
 import { shuffle } from '@/lib/exercises';
@@ -113,7 +113,7 @@ function Puzzle({ again }: { again: () => void }) {
               const number = puzzle.entries.find((e) => e.row === row && e.col === col)?.number;
               return (
                 <Pressable key={col} accessibilityRole="button" accessibilityLabel={`Hücre ${row + 1}-${col + 1}`} onPress={() => tapCell(k)}
-                  style={{ width: size - 2, height: size - 2, margin: 1, borderRadius: 5, borderBottomWidth: 3, borderBottomColor: t.edge, backgroundColor: activeCells.has(k) && !done ? t.warnSoft : t.card, alignItems: 'center', justifyContent: 'center' }}>
+                  style={{ width: size - 2, height: size - 2, margin: 1, borderRadius: 5, borderBottomWidth: 3, borderBottomColor: '#1A2250', backgroundColor: activeCells.has(k) && !done ? '#6B4E14' : t.edge, alignItems: 'center', justifyContent: 'center' }}>
                   <Surface>
                     {!!number && <T size={9} muted style={{ position: 'absolute', top: 0, left: 2 }}>{number}</T>}
                     {filled.has(k) && <T size={size * 0.46} color={t.ink} style={{ fontFamily: FONT.display }}>{letter.toUpperCase()}</T>}
@@ -136,13 +136,13 @@ function Puzzle({ again }: { again: () => void }) {
           <T size={22} bold>{entry.clue}</T>
           <T size={26} center color={wrong ? t.bad : t.ink} style={{ fontFamily: FONT.display, letterSpacing: 4 }}>{preview.join('').toUpperCase()}</T>
           {wrong && <T size={14} center color={t.bad}>Olmadı, sil ve tekrar dene.</T>}
-          {/* Istaka: kullanılan taş raftan kalkar */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, backgroundColor: '#A9743F', borderRadius: 8, borderBottomWidth: 7, borderBottomColor: '#6F4720', padding: 8 }}>
+          {/* Kullanılan gezegen söner. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, backgroundColor: t.soft, borderRadius: 18, padding: 10 }}>
             {rack.map((letter, i) => {
               const used = typed.some((x) => x.from === i);
               return (
                 <Bouncy key={`${active}-${i}`} label={`Harf ${letter.toUpperCase()}`} disabled={used || solved.includes(active)} onPress={() => press(letter, i)}>
-                  <Tile letter={letter.toUpperCase()} color={2} size={34} style={used && { opacity: 0.2 }} />
+                  <View style={used && { opacity: 0.2 }}><Planet letter={letter.toUpperCase()} color={i} size={40} /></View>
                 </Bouncy>
               );
             })}

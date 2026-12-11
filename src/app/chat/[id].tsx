@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 import { Avatar } from '@/components/Avatar';
+import { Space } from '@/components/Space';
 import { MicButton } from '@/components/MicButton';
 import { Wave } from '@/components/Wave';
 import { Button, Chip, Row, Surface, T } from '@/components/ui';
@@ -15,7 +16,7 @@ import { ApiError, post } from '@/services/api';
 import { useVoice } from '@/services/recorder';
 import { speak, stopSpeaking } from '@/services/speech';
 import { useStore } from '@/store';
-import { BRAND, FONT, useTheme } from '@/theme';
+import { FONT, useTheme, pop } from '@/theme';
 
 type Fix = { wrong: string; right: string; why: string };
 type Msg = { role: 'user' | 'assistant'; content: string; tr?: string; fixes?: Fix[] };
@@ -102,8 +103,9 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: t.bg }}>
+      <Space />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-        <LinearGradient colors={BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        <LinearGradient colors={pop(1)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={{ marginHorizontal: 12, borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar tutor={tutor} size={72} speaking={speaking} />
           <View style={{ flex: 1 }}>
@@ -119,7 +121,7 @@ export default function ChatScreen() {
             return (
               <Animated.View key={i} entering={FadeInDown.duration(280)} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '86%', gap: 6 }}>
                 {mine ? (
-                  <LinearGradient colors={['#5B3DF5', '#8B5CF6']} style={{ borderRadius: 22, borderBottomRightRadius: 4, paddingVertical: 12, paddingHorizontal: 16 }}>
+                  <LinearGradient colors={['#2559C7', '#2559C7']} style={{ borderRadius: 22, borderBottomRightRadius: 4, paddingVertical: 12, paddingHorizontal: 16 }}>
                     <T color="#FFFFFF">{m.content}</T>
                   </LinearGradient>
                 ) : (

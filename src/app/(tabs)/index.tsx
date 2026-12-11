@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Tile, TileWord } from '@/components/Tile';
+import { Float, Orbit, Planet } from '@/components/Planet';
 import { Bar, Bouncy, Button, Card, Row, Screen, Surface, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { UNITS, unitsFor } from '@/data/units';
@@ -39,12 +39,12 @@ export default function HomeScreen() {
 
   return (
     <Screen top>
-      <View style={{ gap: 12, paddingTop: 6 }}>
-        <TileWord word="konuşkan" size={36} />
-        <Row style={{ gap: 12 }}>
-          <Avatar tutor={tutor} size={56} />
-          <T style={{ flex: 1 }}>{tutor.name} seni bekliyor. İki çift laf edelim mi?</T>
-        </Row>
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 6 }}>
+        <Orbit size={128}>
+          <Avatar tutor={tutor} size={92} />
+        </Orbit>
+        <T size={36} bold center>konuşkan</T>
+        <T muted center>{tutor.name} yörüngede seni bekliyor.</T>
       </View>
 
       <View style={{ gap: 6 }}>
@@ -58,13 +58,12 @@ export default function HomeScreen() {
       <Button title="Konuşmaya başla" onPress={() => router.push('/chat/free')} />
 
       <T size={22} bold>Bulmacalar</T>
-      {/* Istaka: taşların dizildiği ahşap raf */}
-      <View style={{ backgroundColor: '#A9743F', borderRadius: 10, borderBottomWidth: 10, borderBottomColor: '#6F4720', padding: 12, flexDirection: 'row', gap: 8 }}>
-        {PUZZLES.map((p) => (
+      <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8 }}>
+        {PUZZLES.map((p, i) => (
           <View key={p.title} style={{ flex: 1 }}>
-            <Bouncy label={p.title} onPress={() => router.push(p.href)} style={{ alignItems: 'center', gap: 6 }}>
-              <Tile letter={p.letter} color={p.color} size={58} />
-              <T size={13} bold center color="#FFF8E8">{p.title}</T>
+            <Bouncy label={p.title} onPress={() => router.push(p.href)} style={{ alignItems: 'center', gap: 10 }}>
+              <Float delay={i * 600}><Planet letter={p.letter} color={p.color} size={68} ring={i === 1} /></Float>
+              <T size={13} bold center>{p.title}</T>
             </Bouncy>
           </View>
         ))}
@@ -99,7 +98,7 @@ export default function HomeScreen() {
           <Card key={u.id} label={u.title} onPress={locked ? undefined : () => router.push({ pathname: '/unit/[id]', params: { id: u.id } })}
             style={[locked && { opacity: 0.55 }, u.id === nextUnit?.id && { borderBottomColor: t.amber, borderBottomWidth: 7 }]}>
             <Row style={{ gap: 14 }}>
-              <Tile letter={finished ? '✓' : String(i + 1)} color={finished ? 1 : locked ? 2 : 0} size={34} />
+              <Planet letter={finished ? '✓' : String(i + 1)} color={finished ? 2 : locked ? 1 : 0} size={40} />
               <View style={{ flex: 1 }}>
                 <T bold>{u.title}</T>
                 <T muted size={14}>{u.grammar}</T>

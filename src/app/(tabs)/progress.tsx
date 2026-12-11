@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Header } from '@/components/Header';
-import { Tile } from '@/components/Tile';
+import { Planet } from '@/components/Planet';
 import { Bar, Button, Card, Row, Screen, Surface, T } from '@/components/ui';
 import { addDays, dayKey, streak } from '@/lib/leitner';
 import { useStore, type Skill } from '@/store';
@@ -33,7 +33,7 @@ export default function ProgressScreen() {
 
   return (
     <Screen top>
-      <Header title="İlerleme" subtitle={days > 0 ? `${days} gündür aralıksız. Devam!` : 'İlk adımı bugün at.'} right={<Tile letter={String(days)} color={0} size={48} />} />
+      <Header title="İlerleme" subtitle={days > 0 ? `${days} gündür aralıksız. Devam!` : 'İlk adımı bugün at.'} right={<Planet letter={String(days)} color={0} size={48} ring />} />
       <Row style={{ alignItems: 'stretch', gap: 10 }}>
         {[['Seri', `${days} gün`], ['XP', String(total)], ['Süre', `${minutes} dk`]].map(([k, v], i) => (
           <LinearGradient key={k} colors={pop(i + 1)} style={{ flex: 1, borderRadius: 10, padding: 14 }}>
@@ -77,7 +77,7 @@ export default function ProgressScreen() {
           <View key={m.label} accessible accessibilityLabel={`${m.label}: ${m.ok ? 'kazanıldı' : 'kilitli'}`}
             style={{ flexGrow: 1, flexBasis: '28%', alignItems: 'center', gap: 6, padding: 12, borderRadius: 10, backgroundColor: t.card, opacity: m.ok ? 1 : 0.55 }}>
             <LinearGradient colors={m.ok ? pop(i) : [t.muted, t.muted]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
-              <T size={24} bold color="#FBF6E9">{m.ok ? '✓' : '·'}</T>
+              <T size={24} bold color="#FFFFFF">{m.ok ? '✓' : '·'}</T>
             </LinearGradient>
             <Surface><T size={13} center>{m.label}</T></Surface>
           </View>

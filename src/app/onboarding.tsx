@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
 import { Header } from '@/components/Header';
-import { Tile, TileWord } from '@/components/Tile';
+import { Planet, PlanetWord } from '@/components/Planet';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { TUTORS, WORD_TEST } from '@/data/content';
 import { LEVELS, type Level } from '@/data/units';
@@ -42,13 +42,13 @@ export default function Onboarding() {
     <Screen top>
       <Bar value={(step + 1) / 4} />
       <Header title={TITLES[step]} subtitle={`Adım ${step + 1}/4`}>
-        {step === 0 && <TileWord word="merhaba" size={32} />}
+        {step === 0 && <PlanetWord word="merhaba" size={38} />}
       </Header>
       {step === 0 && (
         <>
           {PURPOSES.map((p, i) => (
             <Card key={p} label={p} onPress={() => { setPurpose(p); next(); }}>
-              <Row style={{ gap: 14 }}><Tile letter={p.charAt(0)} color={i} size={34} /><T size={18} bold>{p}</T></Row>
+              <Row style={{ gap: 14 }}><Planet letter={p.charAt(0)} color={i} size={40} /><T size={18} bold>{p}</T></Row>
             </Card>
           ))}
         </>
@@ -78,7 +78,7 @@ export default function Onboarding() {
         <>
           {[5, 10, 15, 30].map((m, i) => (
             <Card key={m} label={`${m} dakika`} onPress={() => { setMinutes(m); next(); }}>
-              <Row style={{ gap: 14 }}><Tile letter={String(m)} color={i} size={38} /><T size={18} bold>{m} dakika</T></Row>
+              <Row style={{ gap: 14 }}><Planet letter={String(m)} color={i} size={44} /><T size={18} bold>{m} dakika</T></Row>
             </Card>
           ))}
         </>

@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FONT, useTheme } from '@/theme';
+import { Space } from './Space';
 
 /** Yazı, çuhanın üstünde mi yoksa fildişi bir taşın üstünde mi? Renk buna göre seçilir. */
 const OnCard = createContext(false);
@@ -17,6 +18,7 @@ export function T({ children, size = 16, bold, muted, color, style, center }: {
   const ink = onCard ? (muted ? t.muted : t.ink) : muted ? t.onBgMuted : t.onBg;
   const display = bold && size >= 20;
   const font = display ? FONT.display : bold ? FONT.strong : FONT.body;
+  if (display) size = Math.round(size * 0.86);
   return (
     <Text style={[{ color: color ?? ink, fontSize: size, lineHeight: size * (display ? 1.35 : 1.45), fontFamily: font, textAlign: center ? 'center' : undefined }, style]}>
       {children}
@@ -29,6 +31,7 @@ export function Screen({ children, scroll = true, top, overlay }: { children: Re
   const edges = top ? (['top', 'left', 'right'] as const) : (['left', 'right', 'bottom'] as const);
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.bg }}>
+      <Space />
       <View style={{ flex: 1 }}>
         {scroll ? (
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
@@ -77,7 +80,7 @@ export function Button({ title, onPress, kind = 'primary', disabled }: { title: 
   const primary = kind === 'primary';
   return (
     <Bouncy disabled={disabled} onPress={onPress}
-      style={[styles.button, { backgroundColor: primary ? t.accent : t.card, borderBottomColor: primary ? '#7E1F0D' : t.edge, opacity: disabled ? 0.45 : 1 }]}>
+      style={[styles.button, { backgroundColor: primary ? t.accent : t.card, borderBottomColor: primary ? '#B87410' : t.edge, opacity: disabled ? 0.45 : 1 }]}>
       <T bold color={primary ? t.accentInk : t.ink}>{title}</T>
     </Bouncy>
   );
@@ -86,10 +89,10 @@ export function Button({ title, onPress, kind = 'primary', disabled }: { title: 
 export function Chip({ label, onPress, selected, tone, disabled }: { label: string; onPress?: () => void; selected?: boolean; tone?: 'good' | 'bad' | 'warn'; disabled?: boolean }) {
   const t = useTheme();
   const bg = tone === 'good' ? t.goodSoft : tone === 'bad' ? t.badSoft : tone === 'warn' ? t.warnSoft : selected ? t.amber : t.card;
-  const fg = tone === 'good' ? t.good : tone === 'bad' ? t.bad : tone === 'warn' ? t.warn : t.ink;
+  const fg = tone === 'good' ? t.good : tone === 'bad' ? t.bad : tone === 'warn' ? t.warn : selected ? t.accentInk : t.ink;
   return (
     <Bouncy label={label} selected={selected} disabled={!onPress || disabled} onPress={onPress}
-      style={[styles.chip, { backgroundColor: bg, borderBottomColor: tone ? fg : selected ? '#9C6204' : t.edge }]}>
+      style={[styles.chip, { backgroundColor: bg, borderBottomColor: tone ? fg : selected ? '#B87410' : t.edge }]}>
       <T size={16} color={fg} bold={selected || !!tone}>{label}</T>
     </Bouncy>
   );
@@ -104,7 +107,7 @@ export function Bar({ value, colors }: { value: number; colors?: readonly [strin
   }, [target, width]);
   const animated = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return (
-    <View style={{ height: 10, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.22)', overflow: 'hidden' }}>
+    <View style={{ height: 10, borderRadius: 3, backgroundColor: t.line, overflow: 'hidden' }}>
       <Animated.View style={[{ height: 10, backgroundColor: colors?.[0] ?? t.amber }, animated]} />
     </View>
   );
@@ -116,8 +119,8 @@ export const Row = ({ children, wrap, style }: { children: ReactNode; wrap?: boo
 
 const styles = StyleSheet.create({
   body: { padding: 16, gap: 14, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  card: { borderRadius: 12, borderBottomWidth: 4, padding: 16, gap: 6 },
-  button: { borderRadius: 10, borderBottomWidth: 4, paddingVertical: 13, paddingHorizontal: 18, alignItems: 'center' },
-  chip: { borderRadius: 8, borderBottomWidth: 3, paddingVertical: 10, paddingHorizontal: 14 },
+  card: { borderRadius: 18, borderBottomWidth: 4, padding: 16, gap: 6 },
+  button: { borderRadius: 26, borderBottomWidth: 4, paddingVertical: 13, paddingHorizontal: 18, alignItems: 'center' },
+  chip: { borderRadius: 14, borderBottomWidth: 3, paddingVertical: 10, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

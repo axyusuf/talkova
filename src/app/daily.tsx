@@ -27,7 +27,7 @@ export default function DailyScreen() {
   const won = guesses.includes(answer.en);
   const over = won || guesses.length >= TRIES;
 
-  const color: Record<Mark, string> = { hit: t.good, near: '#B97A06', miss: '#6E6858' };
+  const color: Record<Mark, string> = { hit: '#168A5B', near: '#B7791F', miss: '#3A4266' };
   const known: Record<string, Mark> = {};
   for (const guess of guesses) {
     evaluate(guess, answer.en).forEach((mark, i) => {
@@ -65,7 +65,7 @@ export default function DailyScreen() {
               {Array.from({ length: 5 }, (_, i) => (
                 <View key={i} style={{ width: 48, height: 52, borderRadius: 8, borderBottomWidth: 4, borderBottomColor: marks ? 'rgba(0,0,0,0.3)' : t.edge, backgroundColor: marks ? color[marks[i]] : t.card, alignItems: 'center', justifyContent: 'center' }}>
                   <Surface>
-                    <T size={24} color={marks ? t.accentInk : t.ink} style={{ fontFamily: FONT.display }}>{(text[i] ?? '').toUpperCase()}</T>
+                    <T size={24} color={marks ? '#FFFFFF' : t.ink} style={{ fontFamily: FONT.display }}>{(text[i] ?? '').toUpperCase()}</T>
                   </Surface>
                 </View>
               ))}
@@ -88,7 +88,7 @@ export default function DailyScreen() {
                 <Pressable key={c} accessibilityRole="button" accessibilityLabel={c} onPress={() => type(c)}
                   style={{ flex: 1, maxWidth: 40, height: 46, borderRadius: 6, borderBottomWidth: 3, borderBottomColor: t.edge, backgroundColor: known[c] ? color[known[c]] : t.card, alignItems: 'center', justifyContent: 'center' }}>
                   <Surface>
-                    <T bold color={known[c] ? t.accentInk : t.ink}>{c.toUpperCase()}</T>
+                    <T bold color={known[c] ? '#FFFFFF' : t.ink}>{c.toUpperCase()}</T>
                   </Surface>
                 </Pressable>
               ))}

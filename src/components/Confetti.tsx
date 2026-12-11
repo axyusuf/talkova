@@ -1,18 +1,18 @@
+import { Star } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { Tile } from './Tile';
 
-const LETTERS = 'KONUŞKANAFERİN';
+const COLORS = ['#FFB23E', '#5FE3A1', '#6FB6FF', '#FF8A75', '#FFFFFF'];
 
 const makePieces = () =>
   Array.from({ length: 18 }, (_, i) => ({
     left: Math.random() * 0.92, delay: Math.random() * 600, duration: 1700 + Math.random() * 1100,
-    spin: (Math.random() - 0.5) * 540, letter: LETTERS[i % LETTERS.length], color: i,
+    spin: (Math.random() - 0.5) * 540, size: 12 + Math.random() * 14, color: COLORS[i % COLORS.length],
   }));
 
-/** Başarıda masaya bir kez harf taşı yağar. */
+/** Başarıda bir kez yıldız yağmuru. */
 export function Confetti() {
   const still = useReducedMotion();
   const [pieces] = useState(makePieces);
@@ -24,7 +24,7 @@ export function Confetti() {
   );
 }
 
-function Piece({ left, delay, duration, spin, letter, color }: ReturnType<typeof makePieces>[number]) {
+function Piece({ left, delay, duration, spin, size, color }: ReturnType<typeof makePieces>[number]) {
   const { width, height } = useWindowDimensions();
   const t = useSharedValue(0);
   useEffect(() => {
@@ -36,7 +36,7 @@ function Piece({ left, delay, duration, spin, letter, color }: ReturnType<typeof
   }));
   return (
     <Animated.View style={[{ position: 'absolute', top: -40, left: left * width }, style]}>
-      <Tile letter={letter} color={color} size={24} />
+      <Star size={size} color={color} fill={color} />
     </Animated.View>
   );
 }

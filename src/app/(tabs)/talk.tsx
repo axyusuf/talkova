@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { TextInput } from 'react-native';
 
 import { Header } from '@/components/Header';
-import { Tile } from '@/components/Tile';
+import { Planet } from '@/components/Planet';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { SCENARIOS } from '@/data/content';
 import { useTheme } from '@/theme';
@@ -17,7 +17,7 @@ export default function TalkScreen() {
       {SCENARIOS.map((s, i) => (
         <Card key={s.id} label={s.title} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: s.id } })}>
           <Row style={{ gap: 14 }}>
-            <Tile letter={s.title.charAt(0)} color={i} size={40} />
+            <Planet letter={s.title.charAt(0)} color={i} size={42} />
             <T bold>{s.title}</T>
           </Row>
         </Card>
