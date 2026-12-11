@@ -6,7 +6,7 @@ import { READINGS, READING_TOPICS, tutorById, type Reading } from '@/data/conten
 import { post } from '@/services/api';
 import { speak, stopSpeaking } from '@/services/speech';
 import { useStore } from '@/store';
-import { useTheme } from '@/theme';
+import { FONT, useTheme } from '@/theme';
 
 const secondsSince = (from: number) => (Date.now() - from) / 1000;
 
@@ -54,7 +54,7 @@ export default function ReadingScreen() {
     <Screen>
       <T size={24} bold>{reading.title}</T>
       <Card>
-        <Text style={{ color: t.ink, fontSize: 18, lineHeight: 30 }}>
+        <Text style={{ color: t.ink, fontSize: 18, lineHeight: 30, fontFamily: FONT.body }}>
           {reading.text.split(' ').map((token, i) => {
             const hit = lookup(token);
             return (
@@ -76,6 +76,9 @@ export default function ReadingScreen() {
             <Chip key={o} label={o} disabled={i in answers} onPress={() => choose(i, k)}
               tone={i in answers ? (k === q.answer ? 'good' : answers[i] === k ? 'bad' : undefined) : undefined} />
           ))}
+          {i in answers && !!q.why && (
+            <T size={14} color={answers[i] === q.answer ? t.good : t.bad}>{answers[i] === q.answer ? 'Doğru. ' : 'Yanlış. '}{q.why}</T>
+          )}
         </Card>
       ))}
       <Button title={busy ? 'Hazırlanıyor…' : 'Yeni metin üret (AI)'} disabled={busy} onPress={() => void generate()} />

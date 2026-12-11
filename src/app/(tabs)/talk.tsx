@@ -1,10 +1,11 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
 import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { SCENARIOS } from '@/data/content';
-import { useTheme } from '@/theme';
+import { pop, useTheme } from '@/theme';
 
 export default function TalkScreen() {
   const t = useTheme();
@@ -12,9 +13,14 @@ export default function TalkScreen() {
   return (
     <Screen top>
       <T size={26} bold>Konuşma senaryoları</T>
-      {SCENARIOS.map((s) => (
+      {SCENARIOS.map((s, i) => (
         <Card key={s.id} label={s.title} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: s.id } })}>
-          <Row><T size={22}>{s.emoji}</T><T bold>{s.title}</T></Row>
+          <Row style={{ gap: 14 }}>
+            <LinearGradient colors={pop(i)} style={{ width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
+              <T size={24}>{s.emoji}</T>
+            </LinearGradient>
+            <T bold>{s.title}</T>
+          </Row>
         </Card>
       ))}
       <T size={20} bold>Kendi senaryon</T>

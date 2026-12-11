@@ -14,7 +14,7 @@ export function MicButton({ state, error, onPress }: { state: 'idle' | 'recordin
         accessibilityLabel={label}
         disabled={state === 'busy'}
         onPress={onPress}
-        style={{ width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: state === 'recording' ? t.bad : t.accent }}>
+        style={{ width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: state === 'recording' ? t.bad : t.accent, boxShadow: `0px 0px 0px 10px ${t.soft}`, margin: 10 }}>
         {state === 'busy' ? <ActivityIndicator color={t.accentInk} /> : state === 'recording' ? <Square color={t.accentInk} size={24} /> : <Mic color={t.accentInk} size={30} />}
       </Pressable>
       <T size={13} muted={!error} color={error ? t.bad : undefined}>{error || label}</T>

@@ -25,8 +25,9 @@ export function extractJson(text: string): unknown {
 }
 
 /** Modelleri sırayla dener; `parse` null döndürürse sıradakine geçer. */
-export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | null, maxTokens = 1200): Promise<T> {
-  const models = (process.env.OPENROUTER_MODELS || DEFAULT_MODELS).split(',').map((m) => m.trim()).filter(Boolean);
+export async function askJson<T>(messages: Msg[], parse: (v: unknown) => T | null, maxTokens = 1200, preferred: string[] = []): Promise<T> {
+  const chain = (process.env.OPENROUTER_MODELS || DEFAULT_MODELS).split(',').map((m) => m.trim()).filter(Boolean);
+  const models = [...new Set([...preferred, ...chain])];
   let last = 'model yok';
   for (const model of models) {
     try {

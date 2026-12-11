@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
 import { unitById, type Unit } from '@/data/units';
-import { buildExercises, shuffle, type Exercise } from '@/lib/exercises';
+import { buildExercises, firstDifference, shuffle, tokens, type Exercise } from '@/lib/exercises';
 import { sameSentence } from '@/lib/pronunciation';
 import { post } from '@/services/api';
 import { speak } from '@/services/speech';
@@ -86,12 +86,12 @@ function Lesson({ unit }: { unit: Unit }) {
   return (
     <Screen>
       <Bar value={index / queue.length} />
-      <ExerciseView key={index} exercise={exercise} tutor={tutor} onDone={done} />
+      <ExerciseView key={index} unit={unit} exercise={exercise} tutor={tutor} onDone={done} />
     </Screen>
   );
 }
 
-function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tutor: ReturnType<typeof tutorById>; onDone: (ok: boolean) => void }) {
+function ExerciseView({ unit, exercise: e, tutor, onDone }: { unit: Unit; exercise: Exercise; tutor: ReturnType<typeof tutorById>; onDone: (ok: boolean) => void }) {
   const t = useTheme();
   const [result, setResult] = useState<{ ok: boolean; note: string } | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
@@ -100,17 +100,25 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
   const [match, setMatch] = useState<{ en: string | null; solved: string[]; misses: number }>({ en: null, solved: [], misses: 0 });
   const [right] = useState(() => (e.kind === 'match' ? shuffle(e.pairs) : []));
 
-  const judge = (ok: boolean, answer: string) => setResult({ ok, note: ok ? '' : `Doğrusu: ${answer}` });
+  const judge = (ok: boolean, answer: string, why = '') =>
+    setResult({ ok, note: ok ? '' : [`Doğrusu: ${answer}`, why && `Neden: ${why}`].filter(Boolean).join('\n\n') });
+
+  // Kelime sorularında seçilen yanlış seçeneğin ne olduğunu da söyler.
+  function meaning(chosen: string) {
+    const word = unit.words.find((w) => w.en === chosen || w.tr === chosen);
+    return word ? `Senin seçtiğin "${word.en}" = ${word.tr}.` : '';
+  }
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
 
-  async function translate(tr: string, answer: string) {
+  async function translate(tr: string, answer: string, rule: string) {
     if (sameSentence(text, answer)) return judge(true, answer);
     setChecking(true);
     try {
       const r = await post<{ correct: boolean; note: string }>('/api/check', { tr, expected: answer, answer: text.slice(0, 300) });
-      setResult({ ok: r.correct, note: r.correct ? r.note : `${r.note}\nÖrnek: ${answer}` });
+      setResult({ ok: r.correct, note: r.correct ? r.note : `Neden: ${r.note}\n\nÖrnek: ${answer}` });
     } catch {
-      judge(false, answer);
+      // AI yoksa farkı yerelde göster.
+      judge(false, answer, `${firstDifference(tokens(text.trim()), tokens(answer))}\n${rule}`.trim());
     }
     setChecking(false);
   }
@@ -121,7 +129,7 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
     if (pair.tr !== tr) return setMatch({ ...match, en: null, misses: match.misses + 1 });
     const solved = [...match.solved, pair.en];
     setMatch({ ...match, en: null, solved });
-    if (solved.length === e.pairs.length) setResult({ ok: match.misses < 2, note: match.misses < 2 ? '' : 'Eşleştirmeyi bir daha deneyeceğiz' });
+    if (solved.length === e.pairs.length) setResult({ ok: match.misses < 2, note: match.misses < 2 ? '' : `Doğru eşleşmeler:\n${e.pairs.map((p) => `${p.en} = ${p.tr}`).join('\n')}` });
   }
 
   return (
@@ -131,7 +139,7 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
           <T size={22} bold>{e.kind === 'choice' ? e.prompt : 'Hangisini duydun?'}</T>
           {e.kind === 'listen_choice' && <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(e.say, tutor)} />}
           {e.options.map((o) => (
-            <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.answer)}
+            <Chip key={o} label={o} disabled={!!result} onPress={() => judge(o === e.answer, e.answer, (e.kind === 'choice' && e.why) || meaning(o))}
               tone={result && o === e.answer ? 'good' : undefined} />
           ))}
         </>
@@ -147,7 +155,10 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
           <Row wrap>
             {e.words.map((w, i) => (picked.includes(i) ? null : <Chip key={i} label={w} disabled={!!result} onPress={() => toggle(i)} />))}
           </Row>
-          {!result && <Button title="Kontrol et" disabled={picked.length !== e.words.length} onPress={() => judge(sameSentence(picked.map((i) => e.words[i]).join(' '), e.answer), e.answer)} />}
+          {!result && <Button title="Kontrol et" disabled={picked.length !== e.words.length} onPress={() => {
+            const given = picked.map((i) => e.words[i]);
+            judge(sameSentence(given.join(' '), e.answer), e.answer, `${firstDifference(given, tokens(e.answer))}\n${e.why}`);
+          }} />}
         </>
       )}
 
@@ -157,7 +168,7 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
           <T size={18}>{e.tr}</T>
           <TextInput accessibilityLabel="Çeviri" value={text} onChangeText={setText} editable={!result} autoCorrect={false} placeholder="İngilizce yaz…" placeholderTextColor={t.muted}
             style={{ borderWidth: 1, borderColor: t.line, borderRadius: 12, padding: 12, color: t.ink, backgroundColor: t.card }} />
-          {!result && <Button title={checking ? 'Kontrol ediliyor…' : 'Kontrol et'} disabled={!text.trim() || checking} onPress={() => void translate(e.tr, e.answer)} />}
+          {!result && <Button title={checking ? 'Kontrol ediliyor…' : 'Kontrol et'} disabled={!text.trim() || checking} onPress={() => void translate(e.tr, e.answer, e.why)} />}
         </>
       )}
 
@@ -167,7 +178,7 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
           <Row wrap>
             {e.words.map((w, i) => (
               <Chip key={i} label={w} disabled={!!result} tone={result && i === e.wrongIndex ? 'bad' : undefined}
-                onPress={() => setResult({ ok: i === e.wrongIndex, note: `Düzeltme: ${e.fix}` })} />
+                onPress={() => setResult({ ok: i === e.wrongIndex, note: `Yanlış kelime: "${e.words[e.wrongIndex]}" → ${e.fix}\n\nNeden: ${e.why}` })} />
             ))}
           </Row>
         </>
@@ -199,7 +210,7 @@ function ExerciseView({ exercise: e, tutor, onDone }: { exercise: Exercise; tuto
           {picked.map((i, n) => <Chip key={i} label={`${n + 1}. ${e.lines[i]}`} selected disabled={!!result} onPress={() => toggle(i)} />)}
           <View style={{ height: 8 }} />
           {e.lines.map((line, i) => (picked.includes(i) ? null : <Chip key={i} label={line} disabled={!!result} onPress={() => toggle(i)} />))}
-          {!result && <Button title="Kontrol et" disabled={picked.length !== e.lines.length} onPress={() => judge(picked.every((i, n) => e.lines[i] === e.answer[n]), e.answer.join(' / '))} />}
+          {!result && <Button title="Kontrol et" disabled={picked.length !== e.lines.length} onPress={() => judge(picked.every((i, n) => e.lines[i] === e.answer[n]), `\n${e.answer.join('\n')}`, 'Konuşmada her cevap, ait olduğu sorunun ya da sözün hemen ardından gelir.')} />}
         </>
       )}
 

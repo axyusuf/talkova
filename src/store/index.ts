@@ -8,6 +8,8 @@ import { dayKey, review, type Card } from '@/lib/leitner';
 export type Skill = 'speaking' | 'grammar' | 'vocab' | 'pronunciation' | 'reading';
 export type Correction = { wrong: string; right: string; why: string; day: string };
 
+export type Translation = { text: string; score?: number; correct?: string; why?: string };
+
 type State = {
   onboarded: boolean;
   level: Level;
@@ -20,6 +22,10 @@ type State = {
   cards: Card[];
   corrections: Correction[];
   mistakes: string[]; // yanlış telaffuz edilen kelimeler
+  bookPages: Record<string, number>; // kitap → kalınan sayfa
+  translations: Record<string, Translation>; // "kitap:cümle" → çevirin
+  setBookPage: (id: string, page: number) => void;
+  saveTranslation: (key: string, value: Translation) => void;
   finishOnboarding: (v: { level: Level; purpose: string; minutes: number; tutorId: string }) => void;
   set: (v: Partial<Pick<State, 'level' | 'minutes' | 'tutorId'>>) => void;
   earn: (skill: Skill, xp: number, seconds: number) => void;
@@ -43,6 +49,8 @@ const initial = {
   cards: [] as Card[],
   corrections: [] as Correction[],
   mistakes: [] as string[],
+  bookPages: {} as State['bookPages'],
+  translations: {} as State['translations'],
 };
 
 export const useStore = create<State>()(
@@ -79,6 +87,13 @@ export const useStore = create<State>()(
         set((s) => ({
           mistakes: [...new Set([...wrong, ...s.mistakes.filter((m) => !right.includes(m))])].slice(0, 40),
         })),
+      setBookPage: (id, page) => set((s) => ({ bookPages: { ...s.bookPages, [id]: page } })),
+      saveTranslation: (key, value) =>
+        set((s) => {
+          const rest = Object.entries(s.translations).filter(([k]) => k !== key);
+          // Telefon deposu şişmesin: en son 600 cümle tutulur.
+          return { translations: Object.fromEntries([...rest.slice(-599), [key, value]]) };
+        }),
       reset: () => set(initial),
     }),
     { name: 'konuskan-store', storage: createJSONStorage(() => AsyncStorage) },

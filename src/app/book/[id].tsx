@@ -1,0 +1,176 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { TextInput, View } from 'react-native';
+
+import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
+import { bookById, type Book } from '@/data/books';
+import { tutorById } from '@/data/content';
+import { get, post } from '@/services/api';
+import { speak, stopSpeaking } from '@/services/speech';
+import { useStore } from '@/store';
+import { FONT, useTheme } from '@/theme';
+
+type Page = { page: number; pages: number; first: number; sentences: string[]; chapters: { title: string; page: number }[] };
+type Check = { score: number; translation: string; explanation: string; words: { en: string; tr: string }[] };
+
+const message = (e: unknown) => (e instanceof Error && e.message !== 'no_key' ? e.message : 'AI anahtarı gerekiyor');
+
+export default function BookScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const book = bookById(Number(id));
+  if (!book) return <Screen><T>Kitap bulunamadı.</T></Screen>;
+  return <Reader book={book} />;
+}
+
+function Reader({ book }: { book: Book }) {
+  const [wanted, setWanted] = useState(() => useStore.getState().bookPages[book.id] ?? 0);
+  const [data, setData] = useState<Page | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [chapters, setChapters] = useState(false);
+  const setBookPage = useStore((s) => s.setBookPage);
+
+  useEffect(() => {
+    let alive = true;
+    get<Page>(`/api/book?id=${book.id}&page=${wanted}`)
+      .then((p) => {
+        if (!alive) return;
+        setError('');
+        setData(p);
+        setBookPage(String(book.id), p.page);
+      })
+      .catch((e) => alive && setError(message(e)));
+    return () => {
+      alive = false;
+    };
+  }, [book.id, wanted, attempt, setBookPage]);
+
+  const go = (page: number) => {
+    stopSpeaking();
+    setChapters(false);
+    setWanted(page);
+  };
+
+  if (error) {
+    return (
+      <Screen>
+        <T>{error}</T>
+        <Button title="Tekrar dene" onPress={() => { setError(''); setAttempt((a) => a + 1); }} />
+      </Screen>
+    );
+  }
+  if (!data || data.page !== Math.min(wanted, data.pages - 1)) return <Screen><T muted>{book.title} açılıyor…</T></Screen>;
+
+  return (
+    <Screen key={data.page}>
+      <T size={24} bold>{book.title}</T>
+      <T muted size={14}>{book.author} · Sayfa {data.page + 1}/{data.pages}</T>
+      <Bar value={(data.page + 1) / data.pages} />
+      {data.chapters.length > 1 && <Button kind="ghost" title={chapters ? 'Bölümleri kapat' : 'Bölümler'} onPress={() => setChapters(!chapters)} />}
+      {chapters && data.chapters.map((c, i) => <Chip key={i} label={c.title} selected={c.page === data.page} onPress={() => go(c.page)} />)}
+      <Sentences book={book} data={data} />
+      <Row>
+        <View style={{ flex: 1 }}><Button kind="ghost" title="‹ Önceki" disabled={data.page === 0} onPress={() => go(data.page - 1)} /></View>
+        <View style={{ flex: 1 }}><Button title="Sonraki ›" disabled={data.page >= data.pages - 1} onPress={() => go(data.page + 1)} /></View>
+      </Row>
+    </Screen>
+  );
+}
+
+function Sentences({ book, data }: { book: Book; data: Page }) {
+  const t = useTheme();
+  const { tutorId, translations, saveTranslation, addWords, earn } = useStore();
+  const tutor = tutorById(tutorId);
+  const [open, setOpen] = useState(0);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [words, setWords] = useState<Record<number, Check['words']>>({});
+  const [reference, setReference] = useState<string[] | null>(null);
+  const [shown, setShown] = useState<Record<number, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+
+  async function check(i: number, text: string) {
+    setBusy(true);
+    setNote('');
+    const key = `${book.id}:${data.first + i}`;
+    try {
+      const r = await post<Check>('/api/translate', { mode: 'check', en: data.sentences[i].slice(0, 900), tr: text.slice(0, 900), before: (data.sentences[i - 1] ?? '').slice(0, 900) });
+      if (!translations[key]?.correct) earn('reading', Math.max(1, Math.round(r.score / 20)), 45);
+      saveTranslation(key, { text, score: Math.round(r.score), correct: r.translation, why: r.explanation });
+      setWords((w) => ({ ...w, [i]: r.words }));
+    } catch (e) {
+      saveTranslation(key, { text });
+      setNote(`${message(e)}. Çevirin kaydedildi.`);
+    }
+    setBusy(false);
+  }
+
+  async function show(i: number) {
+    setNote('');
+    if (!reference) {
+      setBusy(true);
+      try {
+        // Tek istekte sayfanın tamamı çevrilir; günlük AI hakkı az harcanır.
+        const r = await post<{ translations: string[] }>('/api/translate', { mode: 'page', sentences: data.sentences.map((s) => s.slice(0, 900)) });
+        setReference(r.translations);
+      } catch (e) {
+        setNote(message(e));
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    }
+    setShown((s) => ({ ...s, [i]: true }));
+  }
+
+  return (
+    <View style={{ gap: 12 }}>
+      <T muted size={14}>Bir cümleye dokun, Türkçesini yaz; birlikte kontrol edelim.</T>
+      {data.sentences.map((en, i) => {
+        const saved = translations[`${book.id}:${data.first + i}`];
+        const score = saved?.score;
+        const tone = score === undefined ? t.muted : score >= 80 ? t.good : score >= 50 ? t.warn : t.bad;
+        const soft = score === undefined ? t.soft : score >= 80 ? t.goodSoft : score >= 50 ? t.warnSoft : t.badSoft;
+        if (i !== open) {
+          return (
+            <Card key={i} label={en} onPress={() => { setOpen(i); setNote(''); }}>
+              <T>{en}</T>
+              {!!saved && <T size={14} color={tone}>{score !== undefined ? `%${score} · ` : ''}{saved.text}</T>}
+            </Card>
+          );
+        }
+        const text = drafts[i] ?? saved?.text ?? '';
+        return (
+          <Card key={i} style={{ borderColor: t.accent, borderWidth: 2, gap: 10 }}>
+            <T size={19} bold>{en}</T>
+            <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(en, tutor)} />
+            <TextInput accessibilityLabel="Türkçe çevirin" value={text} onChangeText={(v) => setDrafts((d) => ({ ...d, [i]: v }))} multiline
+              placeholder="Türkçesini yaz…" placeholderTextColor={t.muted}
+              style={{ borderWidth: 2, borderColor: t.line, borderRadius: 16, padding: 12, color: t.ink, backgroundColor: t.bg, minHeight: 88, textAlignVertical: 'top', fontFamily: FONT.body, fontSize: 16 }} />
+            <Button title={busy ? 'Bakıyorum…' : 'Kontrol et'} disabled={busy || !text.trim()} onPress={() => void check(i, text.trim())} />
+            <Button kind="ghost" title="Bilmiyorum, çeviriyi göster" disabled={busy} onPress={() => void show(i)} />
+            {shown[i] && reference && <T>Çevirisi: {reference[i]}</T>}
+            {score !== undefined && (
+              <View style={{ gap: 8, backgroundColor: soft, borderRadius: 16, padding: 14 }}>
+                <T size={26} bold color={tone}>%{score}</T>
+                <T bold>Önerilen çeviri</T>
+                <T>{saved?.correct}</T>
+                <T bold>Neden?</T>
+                <T>{saved?.why}</T>
+                {!!words[i]?.length && (
+                  <>
+                    <T muted size={13}>Kelimeye dokun, kartlarına eklensin:</T>
+                    <Row wrap>
+                      {words[i].map((w) => <Chip key={w.en} label={`${w.en} = ${w.tr}`} onPress={() => { addWords([w]); setNote(`"${w.en}" kartlarına eklendi`); }} />)}
+                    </Row>
+                  </>
+                )}
+              </View>
+            )}
+            {!!note && <T muted size={14}>{note}</T>}
+          </Card>
+        );
+      })}
+    </View>
+  );
+}

@@ -1,3 +1,6 @@
+import { WHY } from '@/data/why';
+import { parseBook } from '@/lib/bookText';
+import { firstDifference } from '@/lib/exercises';
 import { UNITS } from '@/data/units';
 import { buildExercises, tokens } from '@/lib/exercises';
 import { addDays, review, streak } from '@/lib/leitner';
@@ -65,5 +68,34 @@ describe('content', () => {
     expect(levelFromTest([2, 0, 0])).toBe('A1');
     expect(levelFromTest([8, 6, 1])).toBe('B1');
     expect(levelFromTest([8, 8, 7])).toBe('B2');
+  });
+});
+
+describe('kitap metni', () => {
+  const raw = [
+    'The Project Gutenberg eBook', '*** START OF THE PROJECT GUTENBERG EBOOK X ***', '',
+    'CONTENTS', '', 'CHAPTER I. The Start', '', 'CHAPTER I. The Start', '',
+    'Mr. Brown walked into the garden early in the morning. He looked at the old tree and', 'smiled quietly to himself. “Oh! It is still here,” he said.', '',
+    '*** END OF THE PROJECT GUTENBERG EBOOK X ***', 'License text that must not appear.',
+  ].join('\n');
+
+  it('cümlelere ayırır, kısaltmayı bölmez, lisansı atar', () => {
+    const { sentences, chapters } = parseBook(raw);
+    expect(sentences[0]).toBe('Mr. Brown walked into the garden early in the morning.');
+    expect(sentences.join(' ')).not.toContain('License');
+    expect(sentences.join(' ')).not.toContain('CONTENTS');
+    expect(chapters[0]).toEqual({ title: 'CHAPTER I. The Start', index: 0 });
+  });
+
+  it('ilk yanlış kelimeyi söyler', () => {
+    expect(firstDifference(['I', 'am', 'from'], ['I', 'am', 'from'])).toBe('');
+    expect(firstDifference(['am', 'I'], ['I', 'am'])).toContain('1. sırada "I"');
+  });
+
+  it('her ünitenin açıklaması var', () => {
+    for (const unit of UNITS) {
+      expect(WHY[unit.id]?.gaps).toHaveLength(unit.gaps.length);
+      expect(WHY[unit.id]?.spot).toBeTruthy();
+    }
   });
 });

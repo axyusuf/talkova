@@ -9,7 +9,7 @@ const Reply = z.object({
   text: z.string().min(40),
   glossary: z.array(z.object({ en: z.string(), tr: z.string() })).catch([]),
   questions: z
-    .array(z.object({ q: z.string(), options: z.array(z.string()).min(2), answer: z.number().int().min(0) }))
+    .array(z.object({ q: z.string(), options: z.array(z.string()).min(2), answer: z.number().int().min(0), why: z.string().catch('') }))
     .min(1),
 });
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const system =
     'Write a short original reading text for an English learner. Answer with JSON only: ' +
     '{"title":"...","text":"80-140 words","glossary":[{"en":"word from text","tr":"Turkish"}],' +
-    '"questions":[{"q":"...","options":["a","b","c"],"answer":0}]}. Give 3 questions and 8 glossary words.';
+    '"questions":[{"q":"...","options":["a","b","c"],"answer":0,"why":"one Turkish sentence explaining why that answer is correct"}]}. Give 3 questions and 8 glossary words.';
   try {
     const out = await askJson(
       [
