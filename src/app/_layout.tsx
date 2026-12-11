@@ -1,3 +1,4 @@
+import { Literata_500Medium_Italic, Literata_700Bold } from '@expo-google-fonts/literata';
 import { Unbounded_700Bold } from '@expo-google-fonts/unbounded';
 import { Rubik_400Regular, Rubik_700Bold } from '@expo-google-fonts/rubik';
 import { useFonts } from 'expo-font';
@@ -14,7 +15,7 @@ export default function RootLayout() {
   const t = useTheme();
   const onboarded = useStore((s) => s.onboarded);
   const [ready, setReady] = useState(false);
-  const [fonts, fontError] = useFonts({ Unbounded_700Bold, Rubik_400Regular, Rubik_700Bold });
+  const [fonts, fontError] = useFonts({ Literata_500Medium_Italic, Literata_700Bold, Unbounded_700Bold, Rubik_400Regular, Rubik_700Bold });
   useEffect(() => {
     // Kayıtlı veri yüklenmeden yönlendirme yapma.
     const off = useStore.persist.onFinishHydration(() => setReady(true));

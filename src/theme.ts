@@ -26,7 +26,13 @@ export const pop = (n: number) => POPS[Math.abs(n) % POPS.length];
 export const RAINBOW = ['#FFD166', '#5EE6FF', '#7CF29A', '#FF8FC7', '#C3A6FF', '#FF9F6E'] as const;
 export const rainbow = (n: number) => RAINBOW[Math.abs(n) % RAINBOW.length];
 
+/** Kitap kâğıdı üzerinde göze çarpan, okunaklı mürekkep renkleri. */
+const INKS = ['#B3261E', '#1D4ED8', '#0F766E', '#9D174D', '#6D28D9', '#A24B00'] as const;
+export const ink = (n: number) => INKS[Math.abs(n) % INKS.length];
+
 export const FONT = {
+  book: 'Literata_700Bold',
+  bookItalic: 'Literata_500Medium_Italic',
   body: 'Rubik_400Regular',
   strong: 'Rubik_700Bold',
   display: 'Unbounded_700Bold',

@@ -1,3 +1,5 @@
+import { COMMON } from '@/lib/common';
+import { meaningAt, okunus } from '@/lib/okunus';
 import { buildCrossword, buildSearch, cellsOf, dailyWord, evaluate, huntable, key, lineBetween } from '@/lib/puzzles';
 import { PACKS } from '@/data/packs';
 import { candidates } from '@/lib/lemma';
@@ -185,5 +187,30 @@ describe('bulmacalar', () => {
     expect(evaluate('olleh', 'hello')).toEqual(['near', 'near', 'hit', 'near', 'near']);
     expect(dailyWord(words, '2026-12-11').en).toHaveLength(5);
     expect(dailyWord(words, '2026-12-11')).toBe(dailyWord(words, '2026-12-11'));
+  });
+});
+
+describe('kitap okunuşu', () => {
+  it('ARPAbet Türk harfleriyle yazılır', () => {
+    expect(okunus('DH AH0')).toBe('dı');
+    expect(okunus('S W AA1 N')).toBe('swan');
+    expect(okunus('AH0 B AW1 T')).toBe('ıbaut');
+  });
+
+  it('sık kelimelerin anlamı elle yazılıdır', () => {
+    expect(COMMON.the).toBe('(belirli)');
+    expect(COMMON.or).toBe('ya da');
+    expect(COMMON.she).toBe('o (kadın)');
+  });
+});
+
+describe('kelime altı anlam', () => {
+  const gloss = { tr: 'fiil', noun: 'isim' };
+  it('özel isim, belirteçten sonra isim, diğerinde ilk anlam', () => {
+    const tokens = 'Then Christopher saw the water. I ran'.split(' ');
+    expect(meaningAt(tokens, 0, gloss)).toBe('fiil');
+    expect(meaningAt(tokens, 1, gloss)).toBe('özel isim');
+    expect(meaningAt(tokens, 4, gloss)).toBe('isim');
+    expect(meaningAt(tokens, 5, gloss)).toBe('fiil');
   });
 });
