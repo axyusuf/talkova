@@ -1,3 +1,6 @@
+import { PACKS } from '@/data/packs';
+import { candidates } from '@/lib/lemma';
+import { buildPractice } from '@/lib/practice';
 import { WHY } from '@/data/why';
 import { parseBook } from '@/lib/bookText';
 import { firstDifference } from '@/lib/exercises';
@@ -96,6 +99,36 @@ describe('kitap metni', () => {
     for (const unit of UNITS) {
       expect(WHY[unit.id]?.gaps).toHaveLength(unit.gaps.length);
       expect(WHY[unit.id]?.spot).toBeTruthy();
+    }
+  });
+});
+
+describe('kelime pratiği', () => {
+  it('çekimli kelimenin kökünü bulur', () => {
+    expect(candidates('went,')[0]).toBe('go');
+    expect(candidates('stopped')).toContain('stop');
+    expect(candidates('stories.')).toContain('story');
+    expect(candidates('“Alice’s')).toContain('alice');
+  });
+
+  it('paketler eksiksiz', () => {
+    for (const pack of PACKS) {
+      expect(pack.words).toHaveLength(30);
+      expect(pack.words.every((w) => w.en && w.tr)).toBe(true);
+    }
+  });
+
+  it('doğru cevap seçeneklerde olur ve tür arka arkaya tekrarlamaz', () => {
+    const pool = PACKS.flatMap((p) => p.words);
+    for (let run = 0; run < 20; run++) {
+      const list = buildPractice(pool.slice(0, 3), pool);
+      expect(list).toHaveLength(12);
+      list.forEach((q, i) => {
+        if (i) expect(q.kind).not.toBe(list[i - 1].kind);
+        if (q.kind === 'meaning' || q.kind === 'listen') expect(q.options).toContain(q.word.tr);
+        if (q.kind === 'reverse') expect(q.options).toContain(q.word.en);
+        if (q.kind === 'letters') expect([...q.letters].sort()).toEqual([...q.word.en].sort());
+      });
     }
   });
 });

@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { BookOpen, Check, Languages, Layers, Lock, Mic, Play } from 'lucide-react-native';
+import { BookOpen, Check, Languages, Layers, Lock, MessageCircle, Mic, Package, Play, Shuffle, Zap } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -13,10 +13,14 @@ import { useStore } from '@/store';
 import { BRAND, pop, useTheme } from '@/theme';
 
 const TILES = [
+  { title: 'Karışık oyun', hint: 'hep farklı', Icon: Shuffle, href: '/practice', color: 0 },
+  { title: 'Hız turu', hint: '60 saniye', Icon: Zap, href: '/practice?mode=speed', color: 4 },
   { title: 'Kitap çevir', hint: '40 klasik', Icon: Languages, href: '/books', color: 1 },
   { title: 'Telaffuz', hint: 'sesli puan', Icon: Mic, href: '/pronunciation', color: 3 },
   { title: 'Kartlar', hint: 'kelime tekrarı', Icon: Layers, href: '/cards', color: 2 },
   { title: 'Okuma', hint: 'kısa metin', Icon: BookOpen, href: '/reading', color: 4 },
+  { title: 'Paketler', hint: '360 kelime', Icon: Package, href: '/packs', color: 3 },
+  { title: 'Sohbet', hint: 'sahne seç', Icon: MessageCircle, href: '/talk', color: 1 },
 ] as const;
 
 export default function HomeScreen() {

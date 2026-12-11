@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, Ear, Languages, Layers, Mic, Target } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Ear, Languages, Layers, Mic, Package, Shuffle, Target, Zap } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Header } from '@/components/Header';
@@ -14,6 +14,9 @@ export default function PracticeScreen() {
   const { cards, mistakes } = useStore();
   const due = dueCards(cards).length;
   const items = [
+    { title: 'Karışık oyun', sub: 'Her turda farklı sorular', Icon: Shuffle, go: () => router.push('/practice') },
+    { title: 'Hız turu', sub: '60 saniye, kaç puan?', Icon: Zap, go: () => router.push({ pathname: '/practice', params: { mode: 'speed' } }) },
+    { title: 'Kelime paketleri', sub: 'Konu seç, kartlarına ekle', Icon: Package, go: () => router.push('/packs') },
     { title: 'Telaffuz', sub: 'Dinle, söyle, puanını gör', Icon: Mic, go: () => router.push('/pronunciation') },
     { title: 'Kitap çevir', sub: '40 klasik, cümle cümle', Icon: Languages, go: () => router.push('/books') },
     { title: 'Kelime kartları', sub: `${due} tekrar bekliyor · toplam ${cards.length}`, Icon: Layers, go: () => router.push('/cards') },

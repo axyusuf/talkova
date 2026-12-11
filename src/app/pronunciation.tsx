@@ -6,6 +6,7 @@ import { MicButton } from '@/components/MicButton';
 import { Ring } from '@/components/Ring';
 import { Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
+import { SPEAKING_BANK } from '@/data/packs';
 import { unitById, unitsFor } from '@/data/units';
 import { shuffle } from '@/lib/exercises';
 import { align, score, type WordResult } from '@/lib/pronunciation';
@@ -22,7 +23,8 @@ export default function PronunciationScreen() {
     if (mode === 'mistakes') return mistakes.slice(0, 10);
     const chosen = unit ? unitById(unit) : undefined;
     const pool = (chosen ? [chosen] : unitsFor(level)).flatMap((u) => u.sentences.map((s) => s.en));
-    return shuffle(pool).slice(0, 5);
+    // Ders dışından açılınca her turda farklı karışım gelir.
+    return shuffle(chosen ? pool : [...pool, ...SPEAKING_BANK]).slice(0, 5);
   });
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ words: WordResult[]; heard: string } | null>(null);

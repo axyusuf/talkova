@@ -34,6 +34,8 @@ export default function RootLayout() {
           <Stack.Screen name="cards" options={{ title: 'Kartlar' }} />
           <Stack.Screen name="reading" options={{ title: 'Okuma' }} />
           <Stack.Screen name="books" options={{ title: 'Kitaplar' }} />
+          <Stack.Screen name="packs" options={{ title: 'Paketler' }} />
+          <Stack.Screen name="practice" options={{ title: 'Pratik' }} />
           <Stack.Screen name="book/[id]" options={{ title: 'Birlikte çeviri' }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>

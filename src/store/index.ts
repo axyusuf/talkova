@@ -25,6 +25,8 @@ type State = {
   bookPages: Record<string, number>; // kitap → kalınan sayfa
   translations: Record<string, Translation>; // "kitap:cümle" → çevirin
   setBookPage: (id: string, page: number) => void;
+  speedBest: number;
+  setSpeedBest: (score: number) => void;
   saveTranslation: (key: string, value: Translation) => void;
   finishOnboarding: (v: { level: Level; purpose: string; minutes: number; tutorId: string }) => void;
   set: (v: Partial<Pick<State, 'level' | 'minutes' | 'tutorId'>>) => void;
@@ -51,6 +53,7 @@ const initial = {
   mistakes: [] as string[],
   bookPages: {} as State['bookPages'],
   translations: {} as State['translations'],
+  speedBest: 0,
 };
 
 export const useStore = create<State>()(
@@ -94,6 +97,7 @@ export const useStore = create<State>()(
           // Telefon deposu şişmesin: en son 600 cümle tutulur.
           return { translations: Object.fromEntries([...rest.slice(-599), [key, value]]) };
         }),
+      setSpeedBest: (score) => set((s) => ({ speedBest: Math.max(s.speedBest, score) })),
       reset: () => set(initial),
     }),
     { name: 'konuskan-store', storage: createJSONStorage(() => AsyncStorage) },

@@ -4,6 +4,7 @@ import { TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Confetti } from '@/components/Confetti';
+import { Sentence } from '@/components/Sentence';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { bookById, type Book } from '@/data/books';
 import { tutorById } from '@/data/content';
@@ -144,7 +145,7 @@ function Sentences({ book, data }: { book: Book; data: Page }) {
         const text = drafts[i] ?? saved?.text ?? '';
         return (
           <Card key={i} style={{ borderColor: t.accent, borderWidth: 2, gap: 10 }}>
-            <T size={19} bold>{en}</T>
+            <Sentence text={en} />
             <Button kind="ghost" title="🔊 Dinle" onPress={() => void speak(en, tutor)} />
             <TextInput accessibilityLabel="Türkçe çevirin" value={text} onChangeText={(v) => setDrafts((d) => ({ ...d, [i]: v }))} multiline
               placeholder="Türkçesini yaz…" placeholderTextColor={t.muted}
