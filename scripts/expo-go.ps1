@@ -6,6 +6,9 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 $port = 8087
 $cf = Join-Path $env:USERPROFILE '.tools\cloudflared\cloudflared.exe'
 $log = Join-Path $env:TEMP 'konuskan-cloudflared.log'
+# Pencere kapatilirsa tunel sureci arkada kalabiliyor; once onu temizle.
+Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" | Where-Object CommandLine -like "*localhost:$port*" |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
 Remove-Item ".\QR - *.png", $log -ErrorAction SilentlyContinue
 $tunnel = Start-Process -FilePath $cf -ArgumentList @('tunnel', '--url', "http://localhost:$port", '--logfile', "`"$log`"") -PassThru -WindowStyle Hidden
 try {
