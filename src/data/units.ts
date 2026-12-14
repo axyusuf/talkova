@@ -1,5 +1,7 @@
 // Özgün ders içeriği. Her ünite: gramer notu, 6 kelime, 3 cümle, boşluk soruları, hata bulma, diyalog.
-export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+import { LEVELS, type Level } from '@/lib/cefr';
+
+export { LEVELS, type Level };
 export type Unit = {
   id: string;
   level: Level;
@@ -129,7 +131,6 @@ export const UNITS: Unit[] = [
   },
 ];
 
-export const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 export const unitById = (id: string) => UNITS.find((u) => u.id === id);
-/** C1 için ayrı ünite yok; B2 üniteleri gösterilir. */
-export const unitsFor = (level: Level) => UNITS.filter((u) => u.level === (level === 'C1' ? 'B2' : level));
+/** C1 ve C2 için ayrı ünite yok; B2 üniteleri gösterilir. */
+export const unitsFor = (level: Level) => UNITS.filter((u) => u.level === (level === 'C1' || level === 'C2' ? 'B2' : level));

@@ -1,88 +1,70 @@
 import { useState } from 'react';
+import { TextInput } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Header } from '@/components/Header';
+import { PlacementFlow } from '@/components/PlacementFlow';
 import { Planet, PlanetWord } from '@/components/Planet';
-import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
-import { TUTORS, WORD_TEST } from '@/data/content';
-import { LEVELS, type Level } from '@/data/units';
-import { levelFromTest } from '@/lib/level';
+import { Bar, Button, Card, Row, Screen, T } from '@/components/ui';
+import { TUTORS } from '@/data/content';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
-import { useTheme } from '@/theme';
+import { FONT, useTheme } from '@/theme';
 
 const PURPOSES = ['İş', 'Okul', 'Seyahat', 'Sosyal hayat', 'Dizi ve oyun'];
-const LEVEL_HINT: Record<Level, string> = { A1: 'Yeni başlıyorum', A2: 'Basit cümleler kuruyorum', B1: 'Derdimi anlatıyorum', B2: 'Rahat konuşuyorum', C1: 'İleri seviye' };
-
-const TITLES = ['İngilizceyi neden öğreniyorsun?', 'Seviyen ne?', 'Günde kaç dakika?', 'Öğretmenini seç'];
+const TITLES = ['Sana nasıl seslenelim?', 'İngilizceyi neden öğreniyorsun?', 'Günde kaç dakika?', 'Öğretmenini seç', 'Seviye tespiti'];
 
 export default function Onboarding() {
   const t = useTheme();
   const finish = useStore((s) => s.finishOnboarding);
+  const setStore = useStore((s) => s.set);
   const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
   const [purpose, setPurpose] = useState('');
-  const [level, setLevel] = useState<Level>('A1');
   const [minutes, setMinutes] = useState(10);
   const [tutorId, setTutorId] = useState('maya');
-  const [test, setTest] = useState<{ group: number; picked: string[]; known: number[] } | null>(null);
 
   const next = () => setStep((s) => s + 1);
 
-  function nextGroup() {
-    if (!test) return;
-    const known = [...test.known, test.picked.length];
-    if (test.group + 1 < WORD_TEST.length) setTest({ group: test.group + 1, picked: [], known });
-    else {
-      setLevel(levelFromTest(known));
-      setTest(null);
-    }
-  }
-
   return (
     <Screen top>
-      <Bar value={(step + 1) / 4} />
-      <Header title={TITLES[step]} subtitle={`Adım ${step + 1}/4`}>
-        {step === 0 && <PlanetWord word="merhaba" size={38} />}
-      </Header>
+      <Bar value={(step + 1) / 5} />
+      {step < 4 && (
+        <Header title={TITLES[step]} subtitle={`Adım ${step + 1}/5`}>
+          {step === 0 && <PlanetWord word="merhaba" size={38} />}
+        </Header>
+      )}
       {step === 0 && (
         <>
-          {PURPOSES.map((p, i) => (
-            <Card key={p} label={p} onPress={() => { setPurpose(p); next(); }}>
-              <Row style={{ gap: 14 }}><Planet letter={p.charAt(0)} color={i} size={40} /><T size={18} bold>{p}</T></Row>
-            </Card>
-          ))}
+          <TextInput
+            accessibilityLabel="Adın"
+            value={name}
+            onChangeText={setName}
+            onSubmitEditing={next}
+            placeholder="Adın (isteğe bağlı)"
+            placeholderTextColor={t.muted}
+            maxLength={30}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            returnKeyType="next"
+            style={{ borderWidth: 2, borderColor: t.line, borderRadius: 18, padding: 14, fontSize: 18, color: t.ink, backgroundColor: t.soft, fontFamily: FONT.body }}
+          />
+          <T muted size={13}>Adın yalnızca bu telefonda kalır, hiçbir yere gönderilmez.</T>
+          <Button title={name.trim() ? 'Devam' : 'Geç'} onPress={next} />
         </>
       )}
-      {step === 1 && !test && (
-        <>
-          {LEVELS.map((l) => (
-            <Chip key={l} label={`${l} · ${LEVEL_HINT[l]}`} selected={level === l} onPress={() => setLevel(l)} />
-          ))}
-          <Button kind="ghost" title="Emin değilim, kısa test yap" onPress={() => setTest({ group: 0, picked: [], known: [] })} />
-          <Button title="Devam" onPress={next} />
-        </>
-      )}
-      {step === 1 && test && (
-        <>
-          <T size={22} bold>Anlamını bildiğin kelimeleri seç ({test.group + 1}/{WORD_TEST.length})</T>
-          <Row wrap>
-            {WORD_TEST[test.group].words.map((word) => (
-              <Chip key={word} label={word} selected={test.picked.includes(word)}
-                onPress={() => setTest({ ...test, picked: test.picked.includes(word) ? test.picked.filter((x) => x !== word) : [...test.picked, word] })} />
-            ))}
-          </Row>
-          <Button title="Devam" onPress={nextGroup} />
-        </>
-      )}
-      {step === 2 && (
-        <>
-          {[5, 10, 15, 30].map((m, i) => (
-            <Card key={m} label={`${m} dakika`} onPress={() => { setMinutes(m); next(); }}>
-              <Row style={{ gap: 14 }}><Planet letter={String(m)} color={i} size={44} /><T size={18} bold>{m} dakika</T></Row>
-            </Card>
-          ))}
-        </>
-      )}
+      {step === 1 &&
+        PURPOSES.map((p, i) => (
+          <Card key={p} label={p} onPress={() => { setPurpose(p); next(); }}>
+            <Row style={{ gap: 14 }}><Planet letter={p.charAt(0)} color={i} size={40} /><T size={18} bold>{p}</T></Row>
+          </Card>
+        ))}
+      {step === 2 &&
+        [5, 10, 15, 30].map((m, i) => (
+          <Card key={m} label={`${m} dakika`} onPress={() => { setMinutes(m); next(); }}>
+            <Row style={{ gap: 14 }}><Planet letter={String(m)} color={i} size={44} /><T size={18} bold>{m} dakika</T></Row>
+          </Card>
+        ))}
       {step === 3 && (
         <>
           {TUTORS.map((tutor) => (
@@ -94,10 +76,15 @@ export default function Onboarding() {
               </Row>
             </Card>
           ))}
-          <Button title="Başla" onPress={() => finish({ level, purpose, minutes, tutorId })} />
+          <Button title="Devam" onPress={() => { setStore({ tutorId }); next(); }} />
         </>
       )}
-      {step > 0 && !test && <Button kind="ghost" title="Geri" onPress={() => setStep((s) => s - 1)} />}
+      {step === 4 && (
+        // Dikte soruları seçilen öğretmenin sesiyle okunur (tutorId önceki adımda store'a yazıldı).
+        <PlacementFlow allowManual cta="Kişisel ana sayfama git"
+          onDone={(level, source) => finish({ name: name.trim(), level, purpose, minutes, tutorId, source })} />
+      )}
+      {step > 0 && <Button kind="ghost" title="Geri" onPress={() => setStep((s) => s - 1)} />}
     </Screen>
   );
 }

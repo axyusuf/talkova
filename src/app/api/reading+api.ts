@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
+import { AI_READING } from '@/lib/cefr';
 import { aiError, askJson, hasKey } from '@/server/ai';
 import { limited } from '@/server/limit';
 
-const Body = z.object({ level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']), topic: z.string().max(80) });
+const Body = z.object({ level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']), topic: z.string().max(80) });
 const Reply = z.object({
   title: z.string(),
   text: z.string().min(40),
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     const out = await askJson(
       [
         { role: 'system', content: system },
-        { role: 'user', content: `Level ${body.data.level}. Topic: ${body.data.topic}` },
+        { role: 'user', content: `CEFR level ${body.data.level}. ${AI_READING[body.data.level]} Topic: ${body.data.topic}` },
       ],
       (v) => {
         const r = Reply.safeParse(v);

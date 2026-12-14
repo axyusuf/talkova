@@ -5,7 +5,8 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 . .\scripts\dev-env.ps1
 $port = 8087
 $cf = Join-Path $env:USERPROFILE '.tools\cloudflared\cloudflared.exe'
-$log = Join-Path $env:TEMP 'konuskan-cloudflared.log'
+# Her acilista yeni gunluk: eski tunel sureci dosyayi kilitlerse silinemiyor ve olu adres okunuyordu.
+$log = Join-Path $env:TEMP "konuskan-cloudflared-$PID.log"
 # Pencere kapatilirsa tunel sureci arkada kalabiliyor; once onu temizle.
 Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" | Where-Object CommandLine -like "*localhost:$port*" |
   ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }

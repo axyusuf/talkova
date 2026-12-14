@@ -11,7 +11,6 @@ import { firstDifference } from '@/lib/exercises';
 import { UNITS } from '@/data/units';
 import { buildExercises, tokens } from '@/lib/exercises';
 import { addDays, review, streak } from '@/lib/leitner';
-import { levelFromTest } from '@/lib/level';
 import { align, sameSentence, score } from '@/lib/pronunciation';
 import { parseWhisper } from '@/server/stt';
 import { extractJson } from '@/server/ai';
@@ -70,11 +69,6 @@ describe('content', () => {
       if (e.kind === 'choice' || e.kind === 'listen_choice') expect(e.options).toContain(e.answer);
       if (e.kind === 'build') expect([...e.words].sort()).toEqual(tokens(e.answer).sort());
     }
-  });
-  it('suggests a level from the word test', () => {
-    expect(levelFromTest([2, 0, 0])).toBe('A1');
-    expect(levelFromTest([8, 6, 1])).toBe('B1');
-    expect(levelFromTest([8, 8, 7])).toBe('B2');
   });
 });
 

@@ -4,13 +4,16 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { Bouncy, Row, Screen, T } from '@/components/ui';
-import { BOOKS } from '@/data/books';
+import { BOOKS, BOOK_BANDS } from '@/data/books';
 import { useStore } from '@/store';
 import { FONT, pop, rainbow, useTheme } from '@/theme';
 
 export default function BooksScreen() {
   const t = useTheme();
   const bookPages = useStore((s) => s.bookPages);
+  const level = useStore((s) => s.level);
+  const band = BOOK_BANDS[level];
+  const shelves = [...band, ...(['Kolay', 'Orta', 'Zor'] as const).filter((x) => !band.includes(x))];
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = BOOKS.filter((b) => `${b.title} ${b.author}`.toLowerCase().includes(q));
@@ -19,12 +22,12 @@ export default function BooksScreen() {
     <Screen>
       <TextInput accessibilityLabel="Kitap ara" value={query} onChangeText={setQuery} placeholder="Kitap ya da yazar ara…" placeholderTextColor={t.muted}
         style={{ borderWidth: 2, borderColor: t.line, borderRadius: 18, padding: 14, color: t.ink, backgroundColor: t.card, fontFamily: FONT.body }} />
-      {(['Kolay', 'Orta', 'Zor'] as const).flatMap((level) => {
-        const books = list.filter((b) => b.level === level);
+      {shelves.flatMap((shelf) => {
+        const books = list.filter((b) => b.level === shelf);
         if (!books.length) return [];
         return [
-          <T key={level} size={22} bold color={rainbow(['Kolay', 'Orta', 'Zor'].indexOf(level))}>{level} ({books.length})</T>,
-          <Row key={`${level}-shelf`} wrap style={{ gap: 12, alignItems: 'stretch' }}>
+          <T key={shelf} size={22} bold color={rainbow(['Kolay', 'Orta', 'Zor'].indexOf(shelf))}>{shelf} ({books.length}){band.includes(shelf) ? ` · sana uygun ${level}` : ''}</T>,
+          <Row key={`${shelf}-shelf`} wrap style={{ gap: 12, alignItems: 'stretch' }}>
             {books.map((b) => (
               <View key={b.id} style={{ width: '47%', flexGrow: 1, maxWidth: '50%' }}>
                 <Bouncy label={b.title} onPress={() => router.push({ pathname: '/book/[id]', params: { id: String(b.id) } })}>

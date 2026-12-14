@@ -1,23 +1,36 @@
 // Konuşma → metin. Varsayılan: laptopta yerel whisper.cpp (anahtarsız). GROQ_API_KEY varsa Groq.
-import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
-
-const run = promisify(execFile);
+/* eslint-disable @typescript-eslint/no-require-imports */
+// Node modülleri tembel yüklenir: yayın sunucusunda (EAS Hosting) child_process yoktur, orada yalnız Groq çalışır.
+const node = () => ({
+  run: (require('node:util') as typeof import('node:util')).promisify((require('node:child_process') as typeof import('node:child_process')).execFile),
+  fs: require('node:fs') as typeof import('node:fs'),
+  fsp: require('node:fs/promises') as typeof import('node:fs/promises'),
+  os: require('node:os') as typeof import('node:os'),
+  join: (require('node:path') as typeof import('node:path')).join,
+});
 
 export type SttWord = { w: string; p: number };
 export type SttResult = { text: string; words: SttWord[]; engine: 'whisper' | 'groq' };
 
-const whisperDir = () => process.env.WHISPER_DIR || join(homedir(), '.tools', 'whisper');
-const cli = () => join(whisperDir(), 'Release', 'whisper-cli.exe');
-const model = () => join(whisperDir(), 'ggml-base.en.bin');
-const ffmpeg = () => join(process.cwd(), 'node_modules', 'ffmpeg-static', 'ffmpeg.exe');
+function paths() {
+  const { os, join } = node();
+  const dir = process.env.WHISPER_DIR || join(os.homedir(), '.tools', 'whisper');
+  return {
+    cli: join(dir, 'Release', 'whisper-cli.exe'),
+    model: join(dir, 'ggml-base.en.bin'),
+    ffmpeg: join(process.cwd(), 'node_modules', 'ffmpeg-static', 'ffmpeg.exe'),
+  };
+}
 
-export const sttReady = () =>
-  Boolean(process.env.GROQ_API_KEY) || (existsSync(cli()) && existsSync(model()) && existsSync(ffmpeg()));
+export function sttReady() {
+  if (process.env.GROQ_API_KEY) return true;
+  try {
+    const { fs } = node();
+    return Object.values(paths()).every((p) => fs.existsSync(p));
+  } catch {
+    return false;
+  }
+}
 
 const clean = (s: string) => s.replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 
@@ -57,13 +70,15 @@ async function groq(audio: Buffer, ext: string): Promise<SttResult> {
 }
 
 async function local(audio: Buffer, ext: string): Promise<SttResult> {
-  const dir = await mkdtemp(join(tmpdir(), 'konuskan-'));
+  const { run, fsp: { mkdtemp, readFile, rm, writeFile }, os, join } = node();
+  const { cli, model, ffmpeg } = paths();
+  const dir = await mkdtemp(join(os.tmpdir(), 'konuskan-'));
   try {
     const input = join(dir, `src.${ext}`);
     const wav = join(dir, 'in.wav');
     await writeFile(input, audio);
-    await run(ffmpeg(), ['-y', '-i', input, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav], { timeout: 30_000 });
-    await run(cli(), ['-m', model(), '-f', wav, '-l', 'en', '-t', '4', '-np', '-ojf', '-of', join(dir, 'out')], {
+    await run(ffmpeg, ['-y', '-i', input, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav], { timeout: 30_000 });
+    await run(cli, ['-m', model, '-f', wav, '-l', 'en', '-t', '4', '-np', '-ojf', '-of', join(dir, 'out')], {
       timeout: 60_000,
     });
     const json = JSON.parse(await readFile(join(dir, 'out.json'), 'utf8')) as WhisperJson;

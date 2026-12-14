@@ -5,7 +5,8 @@ import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Button, Card, Row, Screen, Surface, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
-import { PACKS } from '@/data/packs';
+import { PROFILES } from '@/lib/cefr';
+import { packsFor } from '@/lib/levelPool';
 import { buildSearch, huntable, key, lineBetween } from '@/lib/puzzles';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
@@ -21,9 +22,11 @@ function Hunt({ again }: { again: () => void }) {
   const { width } = useWindowDimensions();
   // Her turda tek bir konu paketi: aranan kelimeler birbiriyle ilgili olur.
   const [{ pack, puzzle }] = useState(() => {
-    const packs = huntable(PACKS);
+    const level = useStore.getState().level;
+    const s = PROFILES[level].search;
+    const packs = packsFor(level, (words) => huntable([{ words }], s.min, Math.min(s.max, s.size - 1), s.count + 2).length > 0);
     const chosen = packs[Math.floor(Math.random() * packs.length)];
-    return { pack: chosen, puzzle: buildSearch(chosen.words) };
+    return { pack: chosen, puzzle: buildSearch(chosen.words, Math.random, s.count, s.size, { min: s.min, max: s.max }) };
   });
   const [start, setStart] = useState<{ row: number; col: number } | null>(null);
   const [found, setFound] = useState<string[]>([]);

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Level } from '@/data/units';
+import { addPerf, type Perf, type PerfKind, type Snooze } from '@/lib/cefr';
 import { dayKey, review, type Card } from '@/lib/leitner';
 
 export type Skill = 'speaking' | 'grammar' | 'vocab' | 'pronunciation' | 'reading';
@@ -12,7 +13,12 @@ export type Translation = { text: string; score?: number; correct?: string; why?
 
 type State = {
   onboarded: boolean;
+  aiConsent: boolean;
+  name: string; // yalnız cihazda; sunucuya gönderilmez
   level: Level;
+  levelSource: 'test' | 'manual';
+  perf: Perf[]; // seviye atlama önerisi için son oturum başarıları
+  levelUpSnooze: Snooze;
   purpose: string;
   minutes: number;
   tutorId: string;
@@ -30,8 +36,11 @@ type State = {
   setWordGame: (value: { day: string; guesses: string[] }) => void;
   setSpeedBest: (score: number) => void;
   saveTranslation: (key: string, value: Translation) => void;
-  finishOnboarding: (v: { level: Level; purpose: string; minutes: number; tutorId: string }) => void;
-  set: (v: Partial<Pick<State, 'level' | 'minutes' | 'tutorId'>>) => void;
+  finishOnboarding: (v: { name: string; level: Level; purpose: string; minutes: number; tutorId: string; source?: 'test' | 'manual' }) => void;
+  set: (v: Partial<Pick<State, 'minutes' | 'tutorId' | 'name'>>) => void;
+  setLevel: (level: Level, source: 'test' | 'manual') => void;
+  recordSession: (kind: PerfKind, correct: number, total: number) => void;
+  snoozeLevelUp: () => void;
   earn: (skill: Skill, xp: number, seconds: number) => void;
   finishUnit: (id: string, score: number, words: { en: string; tr: string }[]) => void;
   addWords: (words: { en: string; tr: string }[]) => void;
@@ -43,7 +52,12 @@ type State = {
 
 const initial = {
   onboarded: false,
+  aiConsent: false,
+  name: '',
   level: 'A1' as Level,
+  levelSource: 'manual' as const,
+  perf: [] as Perf[],
+  levelUpSnooze: null as Snooze,
   purpose: '',
   minutes: 10,
   tutorId: 'maya',
@@ -63,7 +77,12 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       ...initial,
-      finishOnboarding: (v) => set({ ...v, onboarded: true }),
+      finishOnboarding: ({ source, ...v }) => set({ ...v, levelSource: source ?? 'manual', onboarded: true }),
+      // Seviye değişince eski seviyenin başarı kayıtları yeni seviyeyi etkilemesin.
+      setLevel: (level, source) => set({ level, levelSource: source, perf: [], levelUpSnooze: null }),
+      recordSession: (kind, correct, total) =>
+        set((s) => ({ perf: addPerf(s.perf, { day: dayKey(), kind, correct: Math.max(0, Math.min(correct, total)), total }) })),
+      snoozeLevelUp: () => set((s) => ({ levelUpSnooze: { level: s.level, day: dayKey() } })),
       set: (v) => set(v),
       earn: (skill, xp, seconds) =>
         set((s) => {
@@ -77,6 +96,7 @@ export const useStore = create<State>()(
       finishUnit: (id, score, words) => {
         get().addWords(words);
         set((s) => ({ done: { ...s.done, [id]: Math.max(score, s.done[id] ?? 0) } }));
+        get().recordSession('lesson', Math.round(score / 10), 10);
       },
       addWords: (words) =>
         set((s) => {

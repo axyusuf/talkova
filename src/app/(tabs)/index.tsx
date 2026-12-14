@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Orbit, Planet } from '@/components/Planet';
+import { LevelUpCard } from '@/components/LevelUpCard';
 import { PracticeSections } from '@/components/PracticeSections';
 import { Bar, Button, Card, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
@@ -14,7 +15,7 @@ import { useTheme } from '@/theme';
 
 export default function HomeScreen() {
   const t = useTheme();
-  const { level, minutes, tutorId, daily, done } = useStore();
+  const { name, level, minutes, tutorId, daily, done } = useStore();
   const tutor = tutorById(tutorId);
   const units = unitsFor(level);
   const nextUnit = units.find((u) => !(u.id in done));
@@ -29,8 +30,8 @@ export default function HomeScreen() {
         <Orbit size={128}>
           <Avatar tutor={tutor} size={92} />
         </Orbit>
-        <T size={36} bold center>konuşkan</T>
-        <T muted center>{tutor.name} yörüngede seni bekliyor.</T>
+        <T size={36} bold center>talkova</T>
+        <T muted center>{name ? `${name}, ` : ''}{tutor.name} yörüngede seni bekliyor · {level}</T>
       </View>
 
       <Card style={{ gap: 10 }}>
@@ -42,6 +43,8 @@ export default function HomeScreen() {
         <Bar value={today / (minutes * 60)} />
         <Button title="Konuşmaya başla" onPress={() => router.push('/chat/free')} />
       </Card>
+
+      <LevelUpCard />
 
       <PracticeSections />
 

@@ -49,13 +49,9 @@ export const READINGS: Record<Level, Reading> = {
   C1: { title: 'The cost of convenience', text: 'Convenience is rarely free; it is merely priced somewhere we are not looking. An application that remembers our preferences spares us a few seconds, yet it also narrows the range of things we are likely to stumble upon. The trade-off is not necessarily a bad one. What matters is whether we made it deliberately, or simply drifted into it because the default was too comfortable to question.',
     glossary: [{ en: 'merely', tr: 'yalnızca' }, { en: 'spares', tr: 'kurtarır' }, { en: 'stumble upon', tr: 'tesadüfen bulmak' }, { en: 'trade-off', tr: 'ödünleşim' }, { en: 'deliberately', tr: 'bilinçli olarak' }, { en: 'drifted', tr: 'sürüklendi' }],
     questions: [{ q: 'The writer thinks the trade-off is:', options: ['Always harmful', 'Fine if chosen consciously', 'Impossible to notice'], answer: 1, why: '"What matters is whether we made it deliberately": önemli olan bilinçli seçmek.' }, { q: 'What does convenience narrow?', options: ['What we discover', 'Our income', 'Our memory'], answer: 0, why: '"narrows the range of things we are likely to stumble upon": keşfedeceklerimizi daraltır.' }] },
+  C2: { title: 'The quiet tyranny of the average', text: 'Recommendation systems rarely compel us to do anything; they merely arrange the options so that one path feels effortless and every other, faintly perverse. Over time, taste ceases to be something we discover and becomes something we are served. The danger is not that the suggestions are poor, but that they are tolerable: nothing jars, nothing provokes, and the occasional, unaccountable delight that once arose from a wrong turn is quietly engineered out of existence.',
+    glossary: [{ en: 'compel', tr: 'zorlamak' }, { en: 'perverse', tr: 'ters, aksi' }, { en: 'jars', tr: 'rahatsız eder, uyumsuz düşer' }, { en: 'provokes', tr: 'kışkırtır, düşündürür' }, { en: 'unaccountable', tr: 'açıklanamayan' }, { en: 'engineered out', tr: 'tasarımla ortadan kaldırılmış' }],
+    questions: [{ q: 'According to the writer, the real danger of recommendations is that they are:', options: ['Inaccurate', 'Merely tolerable', 'Expensive'], answer: 1, why: '"The danger is not that the suggestions are poor, but that they are tolerable": tehlike, önerilerin kötü değil, sadece idare eder olması.' }, { q: 'What is being lost?', options: ['Unexpected pleasure from wrong turns', 'Our free time', 'Access to options'], answer: 0, why: '"the occasional, unaccountable delight that once arose from a wrong turn": yanlış dönüşlerden doğan beklenmedik keyif.' }] },
 };
 
 export const READING_TOPICS = ['technology', 'travel', 'food', 'sport', 'science', 'daily life', 'nature'];
-
-/** Seviye testi: bildiğin kelimeleri seç. Her grup bir seviye. */
-export const WORD_TEST: { level: Level; words: string[] }[] = [
-  { level: 'A2', words: ['ticket', 'weather', 'cheap', 'visit', 'tired', 'quickly', 'borrow', 'arrive'] },
-  { level: 'B1', words: ['improve', 'appointment', 'although', 'afford', 'habit', 'recommend', 'avoid', 'opportunity'] },
-  { level: 'B2', words: ['negotiate', 'consequence', 'reliable', 'nevertheless', 'regret', 'thorough', 'allegedly', 'seize'] },
-];

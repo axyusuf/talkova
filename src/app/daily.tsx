@@ -5,10 +5,8 @@ import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Button, Card, Screen, Surface, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
-import { PACKS } from '@/data/packs';
-import { UNITS } from '@/data/units';
+import { poolFor, singleWord } from '@/lib/levelPool';
 import { dayKey } from '@/lib/leitner';
-import { unique } from '@/lib/practice';
 import { dailyWord, evaluate, type Mark } from '@/lib/puzzles';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
@@ -20,9 +18,11 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 export default function DailyScreen() {
   const t = useTheme();
   const day = dayKey();
-  const answer = dailyWord(unique([...PACKS.flatMap((p) => p.words), ...UNITS.flatMap((u) => u.words)]), day);
-  const { wordGame, setWordGame, addWords, earn, tutorId } = useStore();
-  const guesses = wordGame.day === day ? wordGame.guesses : [];
+  const { wordGame, setWordGame, addWords, earn, tutorId, level } = useStore();
+  // Her seviyenin kendi günün kelimesi var; kayıt anahtarı seviyeyi de içerir.
+  const answer = dailyWord(poolFor(level, { min: 25, usable: singleWord(5, 5) }), day);
+  const slot = `${day}:${level}`;
+  const guesses = wordGame.day === slot ? wordGame.guesses : [];
   const [current, setCurrent] = useState('');
   const won = guesses.includes(answer.en);
   const over = won || guesses.length >= TRIES;
@@ -43,7 +43,7 @@ export default function DailyScreen() {
   function submit() {
     if (current.length !== 5 || over) return;
     const next = [...guesses, current];
-    setWordGame({ day, guesses: next });
+    setWordGame({ day: slot, guesses: next });
     setCurrent('');
     if (current === answer.en || next.length >= TRIES) {
       addWords([answer]);

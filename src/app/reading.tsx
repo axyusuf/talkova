@@ -13,7 +13,7 @@ const secondsSince = (from: number) => (Date.now() - from) / 1000;
 
 export default function ReadingScreen() {
   const t = useTheme();
-  const { level, tutorId, addWords, earn } = useStore();
+  const { level, tutorId, addWords, earn, recordSession } = useStore();
   const tutor = tutorById(tutorId);
   const [reading, setReading] = useState<Reading>(READINGS[level]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -48,6 +48,7 @@ export default function ReadingScreen() {
     if (Object.keys(next).length === reading.questions.length) {
       const right = reading.questions.filter((x, i) => next[i] === x.answer).length;
       earn('reading', right * 4, Math.min(600, secondsSince(since)));
+      recordSession('reading', right, reading.questions.length);
     }
   }
 

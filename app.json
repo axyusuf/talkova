@@ -1,35 +1,75 @@
 {
   "expo": {
-    "name": "Konuşkan",
-    "slug": "konuskan",
+    "name": "Talkova",
+    "slug": "talkova",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "konuskan",
-    "userInterfaceStyle": "automatic",
+    "scheme": "talkova",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "com.axyusuf.konuskan"
+      "bundleIdentifier": "com.axyusuf.talkova",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.axyusuf.konuskan"
+      "package": "com.axyusuf.talkova",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ],
+      "adaptiveIcon": {
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
     },
     "web": {
       "output": "server",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://talkova.expo.app"
+        }
+      ],
       [
         "expo-audio",
         {
           "microphonePermission": "Konuşma pratiği için mikrofona erişim gerekiyor."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#060A1F",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "6b95bb7d-4dc7-4526-808b-3a76da62c7d3"
+      }
+    },
+    "owner": "spektraax123",
+    "backgroundColor": "#060A1F"
   }
 }

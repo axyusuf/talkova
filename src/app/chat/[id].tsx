@@ -35,7 +35,7 @@ export default function ChatScreen() {
     prompt: `Role play this situation described by the learner: ${topic ?? 'free talk'}`,
     opener: 'Great, let us practise your scenario. You can start whenever you are ready.',
   };
-  const { level, tutorId, earn, addWords, addCorrections } = useStore();
+  const { level, tutorId, earn, addWords, addCorrections, recordSession } = useStore();
   const tutor = tutorById(tutorId);
   const [msgs, setMsgs] = useState<Msg[]>([{ role: 'assistant', content: scenario.opener }]);
   const [text, setText] = useState('');
@@ -44,6 +44,7 @@ export default function ChatScreen() {
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState('');
   const [shownTr, setShownTr] = useState<number[]>([]);
+  const [reported, setReported] = useState<number[]>([]);
   const scroll = useRef<ScrollViewInstance>(null);
   const lastTurn = useRef(0);
 
@@ -57,6 +58,14 @@ export default function ChatScreen() {
     // Yalnız ekran açılışında selamla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function report(i: number) {
+    if (reported.includes(i)) return;
+    setReported((r) => [...r, i]);
+    void post('/api/report', { reply: msgs[i].content.slice(0, 1000), scenario: scenario.title }).catch(() =>
+      setReported((r) => r.filter((x) => x !== i)),
+    );
+  }
 
   async function send(content: string) {
     const clean = content.trim().slice(0, 1000);
@@ -89,6 +98,8 @@ export default function ChatScreen() {
       addCorrections(reply.corrections);
       addWords(reply.newWords);
       earn('speaking', 5, seconds);
+      // Hatasız tur = doğru; turlar aynı gün 5'erli oturumda birleşir.
+      recordSession('speaking', reply.corrections.length ? 0 : 1, 1);
       say(reply.reply);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Bir hata oluştu');
@@ -137,6 +148,7 @@ export default function ChatScreen() {
                     <Action label="Dinle" onPress={() => say(m.content)} />
                     <Action label="Yavaş" onPress={() => say(m.content, true)} />
                     {!!m.tr && <Action label="Türkçe" onPress={() => setShownTr((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))} />}
+                    {i > 0 && <Action label={reported.includes(i) ? 'Bildirildi' : 'Bildir'} onPress={() => report(i)} />}
                   </Row>
                 )}
                 {m.fixes?.map((f, k) => (

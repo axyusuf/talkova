@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import type { Lesson } from '@/data/grammar';
 import { post } from '@/services/api';
+import { useStore } from '@/store';
 import { useTheme } from '@/theme';
 import { Card, T } from './ui';
 
@@ -35,12 +36,13 @@ export function LessonNotes({ lesson, title }: { lesson: Lesson; title: string }
 /** Yanlış cevaba özel AI anlatımı; kendiliğinden yüklenir. */
 export function TeacherExplains({ mistake }: { mistake: Mistake }) {
   const t = useTheme();
+  const level = useStore((s) => s.level);
   const [reply, setReply] = useState<Reply | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let alive = true;
-    post<Reply>('/api/explain', mistake)
+    post<Reply>('/api/explain', { ...mistake, level })
       .then((r) => alive && setReply(r))
       .catch((e) => alive && setError(e instanceof Error && e.message !== 'no_key' ? e.message : 'AI anahtarı gerekiyor'));
     return () => {

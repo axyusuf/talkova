@@ -8,8 +8,8 @@ import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Bar, Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { tutorById } from '@/data/content';
-import { PACKS } from '@/data/packs';
-import { unitsFor } from '@/data/units';
+import { PROFILES } from '@/lib/cefr';
+import { cardsByLevel, poolFor } from '@/lib/levelPool';
 import { shuffle } from '@/lib/exercises';
 import { dueCards } from '@/lib/leitner';
 import { buildPractice, truefalse, unique, type Question, type Word } from '@/lib/practice';
@@ -19,7 +19,8 @@ import { useTheme } from '@/theme';
 
 function wordPool(): Word[] {
   const { cards, level } = useStore.getState();
-  return unique([...cards, ...unitsFor(level).flatMap((u) => u.words), ...PACKS.flatMap((p) => p.words)]);
+  // Önce seviyene yakın kartlar, sonra seviye bandındaki ders ve paket kelimeleri.
+  return unique([...cardsByLevel(cards, level).slice(0, 60), ...poolFor(level, { min: 60 })]);
 }
 
 export default function PracticeRoute() {
@@ -31,11 +32,14 @@ export default function PracticeRoute() {
 }
 
 function Mixed({ again }: { again: () => void }) {
-  const [questions] = useState(() => buildPractice(dueCards(useStore.getState().cards), wordPool()));
+  const [questions] = useState(() => {
+    const { cards, level } = useStore.getState();
+    return buildPractice(cardsByLevel(dueCards(cards), level), wordPool(), PROFILES[level].practiceCount);
+  });
   const [index, setIndex] = useState(0);
   const [right, setRight] = useState(0);
   const [since] = useState(() => Date.now());
-  const { addWords, reviewCard, earn } = useStore();
+  const { addWords, reviewCard, earn, recordSession } = useStore();
   const question = questions[index];
 
   function done(ok: boolean) {
@@ -46,7 +50,10 @@ function Mixed({ again }: { again: () => void }) {
     const total = right + (ok ? 1 : 0);
     setRight(total);
     setIndex(index + 1);
-    if (index + 1 === questions.length) earn('vocab', total * 2, Math.min(600, (Date.now() - since) / 1000));
+    if (index + 1 === questions.length) {
+      earn('vocab', total * 2, Math.min(600, (Date.now() - since) / 1000));
+      recordSession('game', total, questions.length);
+    }
   }
 
   if (!question) {
@@ -146,10 +153,10 @@ function QuestionView({ question: q, onDone }: { question: Question; onDone: (ok
   );
 }
 
-const SPEED_SECONDS = 60;
-
 function Speed({ again }: { again: () => void }) {
   const t = useTheme();
+  const level = useStore((s) => s.level);
+  const { speedSeconds: SPEED_SECONDS, speedPenalty } = PROFILES[level];
   const [pool] = useState(wordPool);
   const [queue] = useState(() => shuffle(pool));
   const [questions] = useState(() => queue.map((w) => truefalse(w, pool)));
@@ -158,7 +165,8 @@ function Speed({ again }: { again: () => void }) {
   const [combo, setCombo] = useState(0);
   const [left, setLeft] = useState(SPEED_SECONDS);
   const [last, setLast] = useState('');
-  const { earn, addWords, speedBest, setSpeedBest } = useStore();
+  const { earn, addWords, speedBest, setSpeedBest, recordSession } = useStore();
+  const [tally, setTally] = useState({ right: 0, total: 0 });
   const over = left <= 0;
 
   useEffect(() => {
@@ -171,6 +179,7 @@ function Speed({ again }: { again: () => void }) {
     if (!over) return;
     earn('vocab', Math.min(60, score), SPEED_SECONDS);
     setSpeedBest(score);
+    if (tally.total >= 8) recordSession('game', tally.right, tally.total);
     // Tur bir kez biter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over]);
@@ -181,7 +190,12 @@ function Speed({ again }: { again: () => void }) {
     if (q.kind !== 'truefalse') return;
     const ok = saysTrue === q.truth;
     if (ok) setScore((s) => s + 1 + Math.floor(combo / 5));
-    else addWords([q.word]);
+    else {
+      addWords([q.word]);
+      // Seviye yükseldikçe yanlış cevap süreden götürür.
+      setLeft((s) => s - speedPenalty);
+    }
+    setTally((x) => ({ right: x.right + (ok ? 1 : 0), total: x.total + 1 }));
     setCombo(ok ? combo + 1 : 0);
     setLast(ok ? '' : `${q.word.en} = ${q.word.tr}`);
     setIndex(index + 1);
@@ -198,9 +212,9 @@ function Speed({ again }: { again: () => void }) {
 
   return (
     <Screen>
-      <Bar value={left / SPEED_SECONDS} colors={['#FFB627', '#FF5D8F']} />
+      <Bar value={Math.max(0, left) / SPEED_SECONDS} colors={['#FFB627', '#FF5D8F']} />
       <Row style={{ justifyContent: 'space-between' }}>
-        <T bold>⏱ {left} sn</T>
+        <T bold>⏱ {Math.max(0, left)} sn</T>
         <T bold color={t.amber}>{score} puan {combo >= 5 ? `· x${1 + Math.floor(combo / 5)}` : ''}</T>
       </Row>
       {q.kind === 'truefalse' && <Header title={q.word.en} subtitle={q.shown} />}

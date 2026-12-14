@@ -65,10 +65,10 @@ function attempt(words: Word[], count: number, size: number, rng: Rng): Placed[]
 }
 
 /** Bulmacaya konabilecek (tek sözcük, 3–8 harf) kelimesi yeterli olan paketler. */
-export const huntable = <T extends { words: Word[] }>(packs: T[]) => packs.filter((p) => usable(p.words, 3, 8).length >= 8);
+export const huntable = <T extends { words: Word[] }>(packs: T[], min = 3, max = 8, need = 8) => packs.filter((p) => usable(p.words, min, max).length >= need);
 
-export function buildCrossword(words: Word[], rng: Rng = Math.random, count = 7, size = 10): Crossword {
-  const pool = shuffle(usable(words, 3, 8), rng).slice(0, 60);
+export function buildCrossword(words: Word[], rng: Rng = Math.random, count = 7, size = 10, range = { min: 3, max: 8 }): Crossword {
+  const pool = shuffle(usable(words, range.min, range.max), rng).slice(0, 60);
   let best: Placed[] = [];
   for (let i = 0; i < 12 && best.length < count; i++) {
     const next = attempt(pool, count, size, rng);
@@ -92,11 +92,11 @@ export function buildCrossword(words: Word[], rng: Rng = Math.random, count = 7,
 export type Search = { grid: string[][]; words: { word: string; clue: string; cells: string[] }[] };
 
 /** Kelime avı: sağa, aşağı ve çapraz yerleştirilmiş kelimeler. */
-export function buildSearch(words: Word[], rng: Rng = Math.random, count = 6, size = 9): Search {
+export function buildSearch(words: Word[], rng: Rng = Math.random, count = 6, size = 9, range = { min: 3, max: size - 1 }): Search {
   const grid: string[][] = Array.from({ length: size }, () => Array<string>(size).fill(''));
   const out: Search['words'] = [];
   const dirs = [[0, 1], [1, 0], [1, 1]];
-  for (const w of shuffle(usable(words, 3, size - 1), rng)) {
+  for (const w of shuffle(usable(words, range.min, Math.min(range.max, size - 1)), rng)) {
     if (out.length >= count) break;
     if (out.some((o) => o.word.includes(w.en) || w.en.includes(o.word))) continue;
     for (let tries = 0; tries < 80; tries++) {

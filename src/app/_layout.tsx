@@ -40,6 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="crossword" options={{ title: 'Bulmaca', headerTitle: '' }} />
           <Stack.Screen name="wordsearch" options={{ title: 'Kelime avı', headerTitle: '' }} />
           <Stack.Screen name="daily" options={{ title: 'Günün kelimesi', headerTitle: '' }} />
+          <Stack.Screen name="placement" options={{ title: 'Seviye testi' }} />
           <Stack.Screen name="book/[id]" options={{ title: 'Birlikte çeviri' }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>

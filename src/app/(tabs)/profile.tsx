@@ -1,18 +1,20 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Header } from '@/components/Header';
 
 import { Button, Card, Chip, Row, Screen, T } from '@/components/ui';
 import { TUTORS, tutorById } from '@/data/content';
-import { LEVELS } from '@/data/units';
+import { LEVELS, LEVEL_INFO, levelTitle } from '@/lib/cefr';
+import { SITE } from '@/services/site';
 import { speak } from '@/services/speech';
 import { useStore } from '@/store';
-import { useTheme } from '@/theme';
+import { FONT, useTheme } from '@/theme';
 
 export default function ProfileScreen() {
-  const { level, minutes, tutorId, set, reset } = useStore();
+  const { name, level, levelSource, minutes, tutorId, aiConsent, set, setLevel, reset } = useStore();
   const t = useTheme();
   const tutor = tutorById(tutorId);
   const [confirm, setConfirm] = useState(false);
@@ -21,15 +23,24 @@ export default function ProfileScreen() {
     fetch('/api/health')
       .then((r) => r.json())
       .then((h: { ai: boolean; stt: boolean }) => setHealth(`Sunucu ✓ · Konuşma tanıma ${h.stt ? '✓' : '✗'} · AI ${h.ai ? '✓' : 'Demo (anahtar yok)'}`))
-      .catch(() => setHealth('Laptop sunucusuna ulaşılamıyor'));
+      .catch(() => setHealth('Sunucuya ulaşılamıyor'));
   }, []);
 
   return (
     <Screen top>
-      <Header title="Ayarlar" subtitle={`Seviye ${level} · günde ${minutes} dk`} right={<Avatar tutor={tutor} size={68} />} />
-      <Card>
-        <T bold>Seviye</T>
-        <Row wrap>{LEVELS.map((l) => <Chip key={l} label={l} selected={level === l} onPress={() => set({ level: l })} />)}</Row>
+      <Header title="Ayarlar" subtitle={`${levelTitle(level)} · günde ${minutes} dk`} right={<Avatar tutor={tutor} size={68} />} />
+      <Card style={{ gap: 10 }}>
+        <T bold>Adın</T>
+        <TextInput accessibilityLabel="Adın" value={name} onChangeText={(v) => set({ name: v.slice(0, 30) })} placeholder="İsteğe bağlı" placeholderTextColor={t.muted}
+          autoCapitalize="words" style={{ borderWidth: 2, borderColor: t.line, borderRadius: 14, padding: 12, color: t.ink, backgroundColor: t.soft, fontFamily: FONT.body }} />
+        <T muted size={13}>Yalnızca bu telefonda kalır.</T>
+      </Card>
+      <Card style={{ gap: 10 }}>
+        <T bold>Dil Seviyesi (CEFR)</T>
+        <Row wrap>{LEVELS.map((l) => <Chip key={l} label={l} selected={level === l} onPress={() => setLevel(l, 'manual')} />)}</Row>
+        <T size={14}>{LEVEL_INFO[level].text}</T>
+        <T muted size={13}>{levelSource === 'test' ? 'Seviye testiyle belirlendi.' : 'Elle seçildi.'} Oyunlar, okuma, kitaplar ve AI sohbeti bu seviyeye göre ayarlanır.</T>
+        <Button kind="ghost" title="Seviye testini yeniden çöz" onPress={() => router.push('/placement')} />
       </Card>
       <Card>
         <T bold>Günlük hedef (dk)</T>
@@ -49,7 +60,13 @@ export default function ProfileScreen() {
           </Row>
         </Card>
       ))}
-      <Card><T muted size={14}>{health}</T></Card>
+      <Card style={{ gap: 10 }}>
+        <T bold>Gizlilik</T>
+        <T muted size={13}>{aiConsent ? 'Yapay zeka servislerine veri gönderimine onay verdin.' : 'Onay vermeden yapay zeka servislerine veri gönderilmez.'}</T>
+        {aiConsent && <Button kind="ghost" title="Onayı geri çek" onPress={() => useStore.setState({ aiConsent: false })} />}
+        <Button kind="ghost" title="Gizlilik politikası" onPress={() => void Linking.openURL(`${SITE}/privacy`)} />
+      </Card>
+      {__DEV__ && <Card><T muted size={14}>{health}</T></Card>}
       {confirm ? (
         <Row>
           <Button kind="ghost" title="Vazgeç" onPress={() => setConfirm(false)} />

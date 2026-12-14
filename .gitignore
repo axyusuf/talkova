@@ -81,3 +81,7 @@ _analiz/libapp_strings.txt
 
 # tersine muhendislik girdileri
 _analiz/
+
+# yalnızca yerelde tutulan asistan notları
+CLAUDE.md
+AGENTS.md

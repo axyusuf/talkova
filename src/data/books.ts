@@ -1,4 +1,6 @@
 // Telif süresi dolmuş klasikler. Metin Project Gutenberg'den laptopa indirilir.
+import type { Level } from '@/lib/cefr';
+
 export type Book = { id: number; title: string; author: string; level: 'Kolay' | 'Orta' | 'Zor' };
 
 const shelf = (level: Book['level'], rows: [number, string, string][]): Book[] => rows.map(([id, title, author]) => ({ id, title, author, level }));
@@ -51,5 +53,10 @@ export const BOOKS: Book[] = [
     [64317, 'The Great Gatsby', 'F. Scott Fitzgerald'],
   ]),
 ];
+
+/** CEFR seviyesine uygun raflar (en uygun önce). */
+export const BOOK_BANDS: Record<Level, Book['level'][]> = {
+  A1: ['Kolay'], A2: ['Kolay'], B1: ['Orta', 'Kolay'], B2: ['Orta', 'Zor'], C1: ['Zor', 'Orta'], C2: ['Zor'],
+};
 
 export const bookById = (id: number) => BOOKS.find((x) => x.id === id);

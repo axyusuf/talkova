@@ -3,6 +3,7 @@ import { BookOpen, Ear, Grid3x3, Layers, Mic, Newspaper, Package, Search, Shuffl
 import { View } from 'react-native';
 
 import { COLORS } from '@/data/launch';
+import { PROFILES } from '@/lib/cefr';
 import { dueCards } from '@/lib/leitner';
 import { useStore } from '@/store';
 import { LaunchGrid, type LaunchItem } from './Launch';
@@ -10,7 +11,7 @@ import { T } from './ui';
 
 /** Bütün oyun ve alıştırmalar, üç başlık altında. Ana sayfa ve Pratik sekmesi ortak kullanır. */
 export function PracticeSections() {
-  const { cards, mistakes } = useStore();
+  const { cards, mistakes, level } = useStore();
   const due = dueCards(cards).length;
   const sections: { name: string; items: LaunchItem[] }[] = [
     {
@@ -25,7 +26,7 @@ export function PracticeSections() {
       name: 'Oyunlar',
       items: [
         { title: 'Karışık oyun', note: 'Her turda farklı', Icon: Shuffle, colors: COLORS.mixed, go: () => router.push('/practice') },
-        { title: 'Hız turu', note: '60 saniye', Icon: Zap, colors: COLORS.speed, go: () => router.push({ pathname: '/practice', params: { mode: 'speed' } }) },
+        { title: 'Hız turu', note: `${PROFILES[level].speedSeconds} saniye`, Icon: Zap, colors: COLORS.speed, go: () => router.push({ pathname: '/practice', params: { mode: 'speed' } }) },
       ],
     },
     {

@@ -5,7 +5,8 @@ import { Confetti } from '@/components/Confetti';
 import { Header } from '@/components/Header';
 import { Planet } from '@/components/Planet';
 import { Bouncy, Button, Card, Chip, Row, Screen, Surface, T } from '@/components/ui';
-import { PACKS } from '@/data/packs';
+import { PROFILES } from '@/lib/cefr';
+import { poolFor, singleWord } from '@/lib/levelPool';
 import { shuffle } from '@/lib/exercises';
 import { buildCrossword, cellsOf, key, type Entry } from '@/lib/puzzles';
 import { speak } from '@/services/speech';
@@ -23,7 +24,12 @@ const id = (e: Entry) => `${e.number}${e.across ? 'y' : 'a'}`;
 function Puzzle({ again }: { again: () => void }) {
   const t = useTheme();
   const { width } = useWindowDimensions();
-  const [puzzle] = useState(() => buildCrossword(PACKS.flatMap((p) => p.words)));
+  const [puzzle] = useState(() => {
+    const level = useStore.getState().level;
+    const c = PROFILES[level].crossword;
+    const words = poolFor(level, { min: 60, usable: singleWord(c.min, c.max) });
+    return buildCrossword(words, Math.random, c.count, c.size, { min: c.min, max: c.max });
+  });
   const [solved, setSolved] = useState<string[]>([]);
   const [revealed, setRevealed] = useState<string[]>([]);
   const [active, setActive] = useState(() => (puzzle.entries[0] ? id(puzzle.entries[0]) : ''));

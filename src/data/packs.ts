@@ -1,8 +1,16 @@
 // Konulara ayrılmış hazır kelime paketleri (özgün liste) ve ek telaffuz cümleleri.
-export type Pack = { id: string; title: string; icon: string; words: { en: string; tr: string }[] };
+import type { Level } from '@/lib/cefr';
+
+export type Pack = { id: string; title: string; icon: string; level: Level; words: { en: string; tr: string }[] };
+
+// Her paketin taban CEFR seviyesi (oyun havuzları buna göre süzülür).
+const PACK_LEVEL: Record<string, Level> = {
+  food: 'A1', home: 'A1', travel: 'A2', verbs: 'A2', adjectives: 'A2', feelings: 'A2', nature: 'A2', body: 'A2',
+  work: 'B1', story: 'B1', phrasal: 'B1', tech: 'B1', idioms: 'B2', advanced: 'C1', mastery: 'C2',
+};
 
 const pack = (id: string, icon: string, title: string, list: string): Pack => ({
-  id, icon, title,
+  id, icon, title, level: PACK_LEVEL[id],
   words: list.split('|').map((p) => ({ en: p.split('=')[0], tr: p.split('=')[1] })),
 });
 
@@ -19,6 +27,9 @@ export const PACKS: Pack[] = [
   pack('story', '📚', 'Hikâye kelimeleri', 'once=bir zamanlar|suddenly=aniden|meanwhile=bu sırada|however=ancak|although=olmasına rağmen|therefore=bu yüzden|at last=sonunda|kingdom=krallık|castle=şato|knight=şövalye|witch=cadı|wizard=büyücü|giant=dev|treasure=hazine|adventure=macera|secret=sır|stranger=yabancı|wise=bilge|wicked=kötü kalpli|enchanted=büyülü|wander=dolaşmak|gaze=gözünü dikip bakmak|vanish=gözden kaybolmak|rescue=kurtarmak|beg=yalvarmak|dare=cesaret etmek|tremble=titremek|sigh=iç çekmek|dawn=şafak|dusk=alacakaranlık'),
   pack('phrasal', '🧩', 'Deyimsel fiiller', 'give up=vazgeçmek|look after=bakmak, ilgilenmek|look for=aramak|find out=öğrenmek|turn on=açmak|turn off=kapatmak|put on=giymek|take off=çıkarmak|get up=kalkmak|wake up=uyanmak|run out of=tükenmek|carry on=devam etmek|put off=ertelemek|call off=iptal etmek|come across=rastlamak|get along=iyi geçinmek|look forward to=dört gözle beklemek|bring up=yetiştirmek|set off=yola çıkmak|show up=çıkagelmek|work out=çözmek, spor yapmak|break down=bozulmak|pick up=yerden almak, arabayla almak|drop off=bırakmak|fill in=doldurmak|throw away=atmak|try on=üzerinde denemek|grow up=büyümek|point out=belirtmek|figure out=anlamak'),
   pack('tech', '💻', 'Teknoloji', 'screen=ekran|keyboard=klavye|charger=şarj aleti|battery=pil|password=şifre|account=hesap|download=indirmek|upload=yüklemek|search=aramak|link=bağlantı|website=internet sitesi|application=uygulama|update=güncellemek|delete=silmek|attach=eklemek|message=mesaj|network=ağ|device=cihaz|wireless=kablosuz|settings=ayarlar|button=düğme|click=tıklamak|scroll=kaydırmak|storage=depolama|software=yazılım|hardware=donanım|data=veri|privacy=gizlilik|secure=güvenli|artificial intelligence=yapay zekâ'),
+  pack('idioms', '💬', 'Deyimler', 'break the ice=buzları eritmek|piece of cake=çocuk oyuncağı|hit the books=ders çalışmaya koyulmak|under the weather=keyifsiz, hasta|once in a blue moon=çok nadiren|spill the beans=baklayı ağzından çıkarmak|cost an arm and a leg=çok pahalı olmak|let the cat out of the bag=sırrı ağzından kaçırmak|on the fence=kararsız|bite the bullet=dişini sıkmak|call it a day=bugünlük yeter demek|get cold feet=cesaretini kaybetmek|in the long run=uzun vadede|go the extra mile=fazladan çaba göstermek|beat around the bush=lafı dolandırmak|back to square one=başa dönmek|the last straw=bardağı taşıran son damla|hit the nail on the head=tam on ikiden vurmak|miss the boat=fırsatı kaçırmak|pull someone\'s leg=birine şaka yapmak|see eye to eye=aynı fikirde olmak|keep an eye on=göz kulak olmak|on the same page=aynı görüşte|throw in the towel=pes etmek|a blessing in disguise=kötü görünen iyilik|add insult to injury=yaraya tuz basmak|play it by ear=duruma göre davranmak|cut corners=işi baştan savma yapmak|rain cats and dogs=bardaktan boşalırcasına yağmak|the ball is in your court=top sende'),
+  pack('advanced', '🎓', 'İleri kelimeler', 'reluctant=isteksiz|inevitable=kaçınılmaz|abundant=bol|ambiguous=belirsiz, çift anlamlı|coherent=tutarlı|comprehensive=kapsamlı|compelling=ikna edici|crucial=çok önemli|deteriorate=kötüleşmek|diminish=azalmak|elaborate=ayrıntılandırmak|endeavour=çabalamak|enhance=geliştirmek|exaggerate=abartmak|fluctuate=dalgalanmak|hinder=engellemek|implement=uygulamak|inherent=doğal, içkin|mitigate=hafifletmek|obsolete=modası geçmiş|pragmatic=pratik, gerçekçi|profound=derin|resilient=dirençli|scrutiny=yakın inceleme|stringent=sıkı, katı|substantial=önemli ölçüde|sustain=sürdürmek|tangible=somut|underlying=altta yatan|viable=uygulanabilir'),
+  pack('mastery', '🏔️', 'Uzman kelimeler', 'ubiquitous=her yerde bulunan|ephemeral=geçici|eloquent=etkili konuşan|equivocal=belirsiz, kaçamaklı|exacerbate=kötüleştirmek|fastidious=müşkülpesent|gregarious=girişken|idiosyncratic=kendine has|juxtapose=yan yana koymak|lucid=berrak|magnanimous=yüce gönüllü|nuance=ince anlam farkı|obfuscate=bulandırmak|paradigm=model, örnek|pervasive=yaygın|quintessential=özün özü|rhetoric=söz sanatı|serendipity=tesadüfi güzel keşif|tenacious=azimli|vindicate=aklamak|wane=azalmak|zealous=gayretli|candid=açık sözlü|cogent=ikna edici|copious=bol|esoteric=anlaşılması zor|laconic=az konuşan|mundane=sıradan|ostensible=görünüşteki|spurious=sahte'),
 ];
 
 export const SPEAKING_BANK = [
